@@ -43,7 +43,7 @@ from rag_demo.web import make_server  # noqa: E402
 
 DEFAULT_CHROMIUM = Path("/usr/bin/chromium")
 DEFAULT_OUT_DIR = REPO_ROOT / "docs" / "images"
-VIEWPORT_WIDTH = 1180
+VIEWPORT_WIDTH = 1000
 DEFAULT_VIEWPORT_HEIGHT = 900
 DEVICE_SCALE_FACTOR = 2
 
@@ -761,12 +761,12 @@ def capture_all(
         _assert_log_contains(
             cdp,
             (
-                "CONFLICT",
+                "Conflict:",
                 "EPDM Rubber",
                 "Viton Fluoroelastomer",
                 "Black",
                 "Rust Brown",
-                "OLDER REVISION",
+                "Older revision:",
                 "8810400215-RevB",
             ),
             "02-conflict-and-older-version",
@@ -817,7 +817,7 @@ def capture_all(
                 "Did you mean Hearthstone Bakery Co.?",
                 "NSB-210",
                 "NSB-145",
-                "Memory turns used: 1",
+                "1 memory turn",
             ),
             "03-typo-clarification-followup",
         )
@@ -854,7 +854,7 @@ def capture_all(
                 "65",
                 "35",
                 "Para-Aramid Composite",
-                "Memory turns used: 0",
+                "0 memory turns",
             ),
             "04-role-switch-engineering",
         )

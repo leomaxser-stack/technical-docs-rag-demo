@@ -3,905 +3,173 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NovaSeal Industrial — Technical Document Assistant</title>
+  <title>NovaSeal Industrial - Technical Document Assistant</title>
   <style>
     :root {
-      --navy: #0f2439;
-      --navy-mid: #1a3654;
-      --navy-border: #224468;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --canvas: #f3f6fa;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #d8e0ea;
-      --border-soft: #e5ebf3;
-      --ink: #0f172a;
-      --ink-secondary: #334155;
-      --ink-muted: #64748b;
-      --emerald-bg: #ecfdf5;
-      --emerald-ink: #047857;
-      --emerald-border: #a7f3d0;
-      --blue-bg: #eff6ff;
-      --blue-ink: #1d4ed8;
-      --blue-border: #bfdbfe;
-      --amber-bg: #fffbeb;
-      --amber-ink: #92400e;
-      --amber-accent: #d97706;
-      --amber-border: #fde68a;
-      --red-bg: #fef2f2;
-      --red-ink: #991b1b;
-      --red-accent: #dc2626;
-      --red-border: #fecaca;
-      --slate-bg: #f1f5f9;
-      --slate-ink: #475569;
-      --slate-border: #cbd5e1;
+      --bg: #ffffff;
+      --surface: #f6f6f7;
+      --user-bg: #f4f4f5;
+      --ink: #18181b;
+      --ink-2: #52525b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --rule: #3f3f46;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      height: 100%; margin: 0; background: var(--bg); color: var(--ink);
+      font: 14px/1.5 var(--font-sans); -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      min-height: 0;
-    }
+    .app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+    .container { width: 100%; max-width: 880px; margin: 0 auto; padding: 0 20px; }
+    .topbar, .controls-bar, .scenarios-bar, .composer-bar { background: var(--bg); flex-shrink: 0; }
 
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding-left: 20px;
-      padding-right: 20px;
+    /* Header, Controls, Examples */
+    .topbar { border-bottom: 1px solid var(--border); padding: 13px 0 11px; }
+    .topbar-inner, .controls-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
+    .topbar-inner { align-items: baseline; }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
+    .topbar p, .muted { margin: 0; font-size: 12.5px; color: var(--muted); }
 
-    /* Header */
-    .topbar {
-      background: var(--navy);
-      color: #ffffff;
-      border-bottom: 1px solid var(--navy-border);
-      padding: 14px 0;
-      flex-shrink: 0;
-    }
-
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .brand-mark svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
-      line-height: 1.25;
-      color: #ffffff;
-    }
-
-    .notice {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.4;
-    }
-
-    /* Control Bar */
-    .controls-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-      flex-shrink: 0;
-    }
-
-    .controls-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .controls-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .control-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
+    .controls-bar { padding: 10px 0 4px; }
+    .controls-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .controls-bar label { font-size: 12.5px; color: var(--ink-2); }
 
     .role-select {
-      appearance: auto;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--slate-border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--bg); color: var(--ink); border: 1px solid var(--border-strong);
+      border-radius: 5px; padding: 3px 8px; font: 500 12.5px var(--font-sans); cursor: pointer;
     }
+    .role-select:focus { outline: 1px solid var(--ink); outline-offset: 1px; }
+    .model-meta { font: 11.5px var(--font-mono); color: var(--muted); }
+    .sep { color: var(--border-strong); user-select: none; }
 
-    .role-select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+    .link-btn, .chip {
+      background: none; border: none; font-family: var(--font-sans);
+      color: var(--ink-2); cursor: pointer;
     }
+    .link-btn { padding: 2px 4px; font-size: 12.5px; }
+    .link-btn:hover:not(:disabled) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-    .role-select:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-      background: currentColor;
-    }
-
-    .pill-role-general {
-      background: var(--slate-bg);
-      color: var(--slate-ink);
-      border-color: var(--slate-border);
-    }
-
-    .pill-role-engineering {
-      background: var(--emerald-bg);
-      color: var(--emerald-ink);
-      border-color: var(--emerald-border);
-    }
-
-    .meta-pill {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface-alt);
-      color: var(--ink-secondary);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .meta-model {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--navy-mid);
-      background: #eef4fa;
-      border-color: #c7d7ea;
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--navy);
-      border: 1px solid var(--slate-border);
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-alt);
-      border-color: #94a3b8;
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* Quick-Try Scenarios Bar */
-    .scenarios-bar {
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      padding: 9px 0;
-      flex-shrink: 0;
-    }
-
+    .scenarios-bar { border-bottom: 1px solid var(--border); padding: 5px 0 11px; }
     .scenarios-inner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
     }
-
-    .scenarios-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      margin-right: 2px;
-    }
-
     .chip {
-      background: var(--surface);
-      color: var(--ink-secondary);
-      border: 1px solid var(--slate-border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      padding: 0; font-size: 12px; text-decoration: underline;
+      text-decoration-color: var(--border-strong); text-underline-offset: 3px;
+    }
+    .chip:hover:not(:disabled) { color: var(--ink); text-decoration-color: var(--ink); }
+    .role-select:disabled, .link-btn:disabled, .chip:disabled, .btn-primary:disabled {
+      opacity: 0.55; cursor: not-allowed;
     }
 
-    .chip:hover:not(:disabled) {
-      background: var(--blue-bg);
-      border-color: #93c5fd;
-      color: var(--navy);
-    }
+    /* Transcript */
+    .transcript-wrap { flex: 1; overflow-y: auto; min-height: 0; padding: 18px 0 22px; }
+    #log { display: flex; flex-direction: column; gap: 16px; }
+    .welcome-card, .loading-text { font-size: 12.5px; color: var(--muted); font-style: italic; }
 
-    .chip:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* Chat Transcript */
-    .transcript-wrap {
-      flex: 1;
-      overflow-y: auto;
-      min-height: 0;
-      padding: 20px 0 28px;
-    }
-
-    #log {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .welcome-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--navy);
-      border-radius: 10px;
-      padding: 18px 20px;
-      box-shadow: 0 1px 3px rgba(15, 36, 57, 0.05);
-    }
-
-    .welcome-card h2 {
-      margin: 0 0 6px;
-      font-size: 15px;
-      font-weight: 650;
-      color: var(--navy);
-    }
-
-    .welcome-card p {
-      margin: 0 0 12px;
-      color: var(--ink-secondary);
-      font-size: 13.5px;
-    }
-
-    .welcome-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-
-    .welcome-item {
-      background: var(--surface-alt);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    .welcome-item strong {
-      display: block;
-      font-size: 12.5px;
-      color: var(--navy);
-      margin-bottom: 2px;
-    }
-
-    .welcome-item span {
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .system-banner {
-      align-self: center;
-      background: #eaf1f8;
-      color: var(--navy-mid);
-      border: 1px solid #cad8e8;
-      border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-
-    /* User Message */
-    .msg-user {
-      display: flex;
-      justify-content: flex-end;
-    }
-
+    .msg-user { display: flex; justify-content: flex-end; }
     .user-bubble {
-      background: var(--navy);
-      color: #ffffff;
-      border-radius: 14px 14px 4px 14px;
-      padding: 11px 16px;
-      max-width: 78%;
-      font-size: 14.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      box-shadow: 0 1px 3px rgba(15, 36, 57, 0.14);
+      background: var(--user-bg); color: var(--ink); border-radius: 6px; padding: 9px 14px;
+      max-width: 78%; font-size: 14px; white-space: pre-wrap; word-break: break-word;
     }
 
-    /* Assistant Card */
     .assistant-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 1px 4px rgba(15, 36, 57, 0.06);
-      overflow: hidden;
+      display: flex; flex-direction: column; gap: 11px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
     }
+    .assistant-card:last-child { border-bottom: none; padding-bottom: 2px; }
 
-    .assistant-card.card-error {
-      border-color: var(--red-border);
-    }
+    .reply-meta { font-size: 12px; color: var(--muted); }
+    .reply-status { color: var(--ink); font-weight: 600; }
+    .answer-text { white-space: pre-line; font-size: 14.5px; line-height: 1.6; word-break: break-word; }
 
-    .card-header {
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border-soft);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .card-header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      border: 1px solid transparent;
-    }
-
-    .status-answered,
-    .status-verified {
-      background: var(--emerald-bg);
-      color: var(--emerald-ink);
-      border-color: var(--emerald-border);
-    }
-
-    .status-clarify {
-      background: var(--blue-bg);
-      color: var(--blue-ink);
-      border-color: var(--blue-border);
-    }
-
-    .status-not_found,
-    .status-out_of_scope {
-      background: var(--slate-bg);
-      color: var(--slate-ink);
-      border-color: var(--slate-border);
-    }
-
-    .status-unverified,
-    .status-error {
-      background: var(--red-bg);
-      color: var(--red-ink);
-      border-color: var(--red-border);
-    }
-
-    .corpus-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
-
-    .card-metrics {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    .card-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .answer-text {
-      white-space: pre-line;
-      font-size: 14.5px;
-      line-height: 1.62;
-      color: var(--ink);
-      word-break: break-word;
-    }
-
-    .loading-text {
-      color: var(--ink-muted);
-      font-size: 13.5px;
-      font-style: italic;
-    }
-
-    /* Warning Callouts */
-    .warnings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    /* Warnings */
+    .warnings-list { display: flex; flex-direction: column; gap: 6px; }
     .warning-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--amber-border);
-      border-left: 4px solid var(--amber-accent);
-      background: var(--amber-bg);
-      color: var(--amber-ink);
-      font-size: 13px;
-      line-height: 1.45;
+      padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--rule);
+      font-size: 13px; line-height: 1.5;
     }
+    .warning-prefix { font-weight: 600; }
 
-    .warning-box.warning-conflict {
-      background: var(--red-bg);
-      border-color: var(--red-border);
-      border-left-color: var(--red-accent);
-      color: var(--red-ink);
-    }
-
-    .warning-badge {
-      display: inline-block;
-      flex-shrink: 0;
-      border-radius: 5px;
-      padding: 2px 7px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: var(--amber-accent);
-      color: #ffffff;
-      margin-top: 1px;
-    }
-
-    .warning-conflict .warning-badge {
-      background: var(--red-accent);
-    }
-
-    /* Section Headings inside Card */
-    .section-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      margin-bottom: 7px;
-    }
-
-    /* Verified Records Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-    }
-
-    .records-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      text-align: left;
-    }
-
+    /* Records Table */
+    .table-wrap { overflow-x: auto; }
+    .records-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
     .records-table th {
-      background: var(--surface-alt);
-      color: var(--ink-secondary);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; padding: 5px 8px 6px 0; border-bottom: 1px solid var(--border-strong);
       white-space: nowrap;
     }
-
     .records-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border-soft);
-      color: var(--ink);
-      vertical-align: top;
+      padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border);
+      vertical-align: top; line-height: 1.45;
+    }
+    .records-table th:last-child, .records-table td:last-child { padding-right: 0; }
+    .records-table tbody tr:hover { background: #fafafa; }
+
+    @media (min-width: 760px) {
+      .records-table td:last-child { white-space: nowrap; }
     }
 
-    .records-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .records-table tbody tr:hover {
-      background: #f8fbff;
-    }
-
-    .records-table tbody tr.row-conflict {
-      background: var(--red-bg);
-    }
-
-    .records-table tbody tr.row-conflict:hover {
-      background: #fee2e2;
-    }
-
-    .mono-cell {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .records-table td:nth-child(3) .mono-cell,
-    .records-table td:nth-child(7).mono-cell {
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
-
-    .conflict-chip {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--red-accent);
-      color: #ffffff;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      vertical-align: middle;
-    }
-
-    .record-note {
-      display: block;
-      margin-top: 3px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
+    .mono-cell { font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+    .wrap-cell { white-space: normal; overflow-wrap: break-word; }
+    .conflict-tag { font-style: italic; color: var(--ink-2); font-size: 12px; }
+    .record-note { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
 
     /* Sources */
-    .sources-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .source-card {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12.5px;
-    }
-
-    .source-doc {
-      font-weight: 600;
-      color: var(--navy);
-    }
-
+    .sources-section { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--ink-2); }
+    .sources-heading { font-size: 12px; color: var(--muted); }
+    .source-doc { color: var(--ink); font-weight: 500; }
     .source-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      color: var(--ink); text-decoration: underline;
+      text-decoration-color: #a1a1aa; text-underline-offset: 3px;
     }
+    .source-link:hover { color: var(--ink-2); text-decoration-color: var(--ink-2); }
 
-    .source-pdf {
-      background: var(--navy);
-      color: #ffffff;
-      border: 1px solid var(--navy);
-    }
-
-    .source-pdf:hover {
-      background: var(--navy-mid);
-    }
-
-    .source-img {
-      background: var(--surface);
-      color: var(--navy);
-      border: 1px solid var(--slate-border);
-    }
-
-    .source-img:hover {
-      background: var(--blue-bg);
-      border-color: #93c5fd;
-    }
-
-    /* Collapsible Tool-Call Trace Inspector */
-    .trace-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-alt);
-      overflow: hidden;
-    }
-
-    .trace-box summary {
-      cursor: pointer;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--navy-mid);
-      user-select: none;
-      list-style: disclosure-closed inside;
-    }
-
-    .trace-box[open] summary {
-      list-style: disclosure-open inside;
-      border-bottom: 1px solid var(--border-soft);
-      background: #f1f5f9;
-    }
-
+    /* Tool Trace */
+    .trace-box { font-size: 12px; color: var(--muted); }
+    .trace-box summary { cursor: pointer; user-select: none; }
+    .trace-box summary:hover { color: var(--ink); }
     .trace-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--surface);
+      margin-top: 6px; padding-left: 12px; border-left: 1px solid var(--border);
+      font: 11.5px/1.6 var(--font-mono); color: var(--ink-2);
+      display: flex; flex-direction: column; gap: 4px;
     }
-
-    .trace-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .trace-stat {
-      background: var(--surface-alt);
-      border: 1px solid var(--border-soft);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--ink-secondary);
-    }
-
-    .trace-precheck {
-      background: var(--blue-bg);
-      border: 1px solid var(--blue-border);
-      color: var(--blue-ink);
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-family: var(--font-mono);
-    }
-
-    .trace-calls {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .trace-call-item {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border-soft);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-    }
-
-    .trace-round {
-      background: var(--navy);
-      color: #ffffff;
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 10.5px;
-      font-weight: 600;
-    }
-
-    .trace-tool {
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .trace-args {
-      color: var(--ink-secondary);
-      word-break: break-all;
-    }
-
-    .trace-outcome {
-      margin-left: auto;
-      background: #e2e8f0;
-      color: var(--ink);
-      border-radius: 4px;
-      padding: 1px 7px;
-      font-size: 11px;
-      font-weight: 600;
-    }
+    .trace-meta, .trace-round, .trace-outcome { color: var(--muted); }
+    .trace-calls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .trace-call-item { word-break: break-word; }
+    .trace-round, .trace-tool, .trace-args { margin-right: 6px; }
+    .trace-tool { color: var(--ink); font-weight: 600; }
 
     /* Composer */
-    .composer-bar {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 12px 0 14px;
-      flex-shrink: 0;
-    }
-
-    .composer-form {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .composer-input-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .composer-bar { border-top: 1px solid var(--border); padding: 12px 0 13px; }
+    .composer-form { display: flex; align-items: flex-end; gap: 8px; }
     #question {
-      width: 100%;
-      resize: none;
-      min-height: 46px;
-      max-height: 150px;
-      padding: 10px 13px;
-      border: 1px solid var(--slate-border);
-      border-radius: 9px;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--ink);
-      background: var(--surface);
+      flex: 1; resize: none; min-height: 40px; max-height: 140px; padding: 9px 12px;
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      font: 14px/1.45 var(--font-sans); color: var(--ink); background: var(--bg);
     }
-
-    #question:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 0;
-      border-color: var(--accent);
-    }
-
-    #question:disabled {
-      background: var(--surface-alt);
-      opacity: 0.7;
-    }
-
-    .composer-hints {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      padding: 0 2px;
-    }
-
+    #question:focus { outline: none; border-color: var(--ink); }
+    #question:disabled { background: var(--surface); opacity: 0.7; }
     .btn-primary {
-      background: var(--navy);
-      color: #ffffff;
-      border: 1px solid var(--navy);
-      border-radius: 9px;
-      padding: 11px 22px;
-      min-width: 88px;
-      height: 46px;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 19px;
-      transition: background 0.12s ease;
+      background: var(--ink); color: #ffffff; border: 1px solid var(--ink); border-radius: 6px;
+      padding: 0 18px; height: 40px; font: 500 13.5px var(--font-sans); cursor: pointer;
     }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--navy-mid);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .btn-primary:hover:not(:disabled) { background: #27272a; border-color: #27272a; }
+    .composer-hints {
+      display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: #a1a1aa;
     }
 
     @media (max-width: 680px) {
-      .container {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-
-      .user-bubble {
-        max-width: 92%;
-      }
-
-      .composer-form {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .btn-primary {
-        margin-bottom: 0;
-        width: 100%;
-      }
+      .container { padding: 0 12px; }
+      .user-bubble { max-width: 92%; }
     }
   </style>
 </head>
@@ -909,78 +177,61 @@
   <div class="app">
     <header class="topbar">
       <div class="container topbar-inner">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-              <circle cx="12" cy="12" r="3.5"></circle>
-            </svg>
-          </div>
-          <div>
-            <h1>NovaSeal Industrial — Technical Document Assistant</h1>
-            <p class="notice">Synthetic portfolio dataset (15 documents, 16 pages). Simulated role switcher enforces server-side SQLite permissions, not authentication.</p>
-          </div>
-        </div>
+        <h1>NovaSeal Industrial</h1>
+        <p>Technical document assistant (synthetic demo)</p>
       </div>
     </header>
 
     <section class="controls-bar" aria-label="Session controls">
       <div class="container controls-inner">
         <div class="controls-group">
-          <label class="control-label" for="role">Role</label>
+          <label for="role">Role</label>
           <select id="role" class="role-select">
             <option value="general">General</option>
             <option value="engineering">Engineering</option>
           </select>
-          <span id="role-badge" class="pill pill-role-general">
-            <span class="pill-dot" aria-hidden="true"></span>
-            <span id="role-badge-text">13 of 16 pages visible</span>
-          </span>
+          <span id="role-badge-text" class="muted">13 of 16 pages visible</span>
         </div>
         <div class="controls-group">
-          <span id="corpus-label" class="meta-pill">Loading corpus...</span>
-          <span id="model" class="meta-pill meta-model">Model: connecting...</span>
-          <button id="reset" type="button" class="btn-secondary">New conversation</button>
+          <span id="model" class="model-meta">connecting...</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <button id="reset" type="button" class="link-btn">New conversation</button>
         </div>
       </div>
     </section>
 
-    <section class="scenarios-bar" aria-label="Quick-try scenarios">
+    <section class="scenarios-bar" aria-label="Quick examples">
       <div class="container scenarios-inner">
-        <span class="scenarios-label">Try a scenario:</span>
-        <button type="button" class="chip" data-question="We need a food-grade belt for a hot bakery line">Hot bakery food-grade belt</button>
-        <button type="button" class="chip" data-question="What material and color is gasket NSG-704?">Conflict sheet (NSG-704)</button>
-        <button type="button" class="chip" data-question="Compare the revisions of rotary shaft seal 8810400215">Revision check (8810400215)</button>
-        <button type="button" class="chip" data-question="What belts do we make for Hearthston Bakery?">Typo check (Hearthston)</button>
+        <span>Examples:</span>
+        <button type="button" class="chip" data-question="We need a food-grade belt for a hot bakery line">Bakery belt</button>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="chip" data-question="What material and color is gasket NSG-704?">Conflict (NSG-704)</button>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="chip" data-question="Compare the revisions of rotary shaft seal 8810400215">Revisions (8810400215)</button>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="chip" data-question="What belts do we make for Hearthston Bakery?">Typo (Hearthston)</button>
+        <span class="sep" aria-hidden="true">&middot;</span>
         <button type="button" class="chip" data-question="Count documents by customer">Count by customer</button>
-        <button type="button" class="chip" data-question="Show specs for NSX-900-PRO">Restricted spec (NSX-900-PRO)</button>
+        <span class="sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="chip" data-question="Show specs for NSX-900-PRO">Restricted (NSX-900-PRO)</button>
       </div>
     </section>
 
     <main class="transcript-wrap" id="transcript-wrap">
-      <div class="container">
-        <div id="log" role="log" aria-live="polite"></div>
-      </div>
+      <div class="container"><div id="log" role="log" aria-live="polite"></div></div>
     </main>
 
     <footer class="composer-bar">
       <div class="container">
         <form id="form" class="composer-form">
-          <div class="composer-input-wrap">
-            <textarea
-              id="question"
-              rows="2"
-              maxlength="2000"
-              placeholder="Ask a technical question about NovaSeal belts, seals, gaskets, or drawings..."
-              aria-label="Technical question"
-            ></textarea>
-            <div class="composer-hints">
-              <span>Enter to send &middot; Shift+Enter for newline</span>
-              <span id="char-count">0 / 2000</span>
-            </div>
-          </div>
+          <textarea id="question" rows="1" maxlength="2000" aria-label="Technical question"
+            placeholder="Ask about NovaSeal belts, seals, gaskets, or drawings..."></textarea>
           <button id="send" type="submit" class="btn-primary">Ask</button>
         </form>
+        <div class="composer-hints">
+          <span>Enter to send &middot; Shift+Enter for newline</span>
+          <span id="char-count">0 / 2000</span>
+        </div>
       </div>
     </footer>
   </div>
@@ -990,398 +241,201 @@
       "use strict";
 
       const TOKEN = "TOKEN_PLACEHOLDER";
+      const $ = function (id) { return document.getElementById(id); };
+      const roleSelect = $("role"), roleBadgeText = $("role-badge-text"), modelEl = $("model");
+      const resetBtn = $("reset"), logEl = $("log"), transcriptWrap = $("transcript-wrap");
+      const formEl = $("form"), questionEl = $("question"), sendBtn = $("send"), charCountEl = $("char-count");
+      const chips = Array.from(document.querySelectorAll(".chip"));
 
-      const roleSelect = document.getElementById("role");
-      const roleBadge = document.getElementById("role-badge");
-      const roleBadgeText = document.getElementById("role-badge-text");
-      const corpusLabelEl = document.getElementById("corpus-label");
-      const modelEl = document.getElementById("model");
-      const resetBtn = document.getElementById("reset");
-      const logEl = document.getElementById("log");
-      const transcriptWrap = document.getElementById("transcript-wrap");
-      const formEl = document.getElementById("form");
-      const questionEl = document.getElementById("question");
-      const sendBtn = document.getElementById("send");
-      const charCountEl = document.getElementById("char-count");
-      const scenarioChips = Array.from(document.querySelectorAll(".chip"));
-
-      let conversationId = "";
-      let currentRole = "general";
+      let conversationId = "", currentRole = "general", busy = false;
       let rolesMap = { general: "General", engineering: "Engineering" };
-      let busy = false;
 
       const STATUS_LABELS = {
-        answered: "Verified",
-        verified: "Verified",
-        clarify: "Clarify",
-        not_found: "Not found",
-        unverified: "Unverified",
-        out_of_scope: "Out of scope",
+        answered: "Verified", verified: "Verified", clarify: "Clarify",
+        not_found: "Not found", unverified: "Unverified", out_of_scope: "Out of scope",
       };
-
       const WARNING_LABELS = {
-        conflict: "CONFLICT",
-        older_version: "OLDER REVISION",
-        draft: "DRAFT",
-        blank_form: "BLANK FORM",
+        conflict: "Conflict:", older_version: "Older revision:",
+        draft: "Draft:", blank_form: "Blank form:",
       };
 
       function el(tag, className, text) {
         const node = document.createElement(tag);
-        if (className) {
-          node.className = className;
-        }
-        if (text !== undefined && text !== null) {
-          node.textContent = String(text);
-        }
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
         return node;
       }
 
-      function scrollToBottom() {
-        transcriptWrap.scrollTop = transcriptWrap.scrollHeight;
-      }
+      const txt = function (v) { return document.createTextNode(String(v)); };
+      const plural = function (n, w) { return n + " " + (n === 1 ? w : w + "s"); };
+      const scrollToBottom = function () { transcriptWrap.scrollTop = transcriptWrap.scrollHeight; };
 
-      function updateCharCount() {
+      function syncInput() {
         charCountEl.textContent = questionEl.value.length + " / 2000";
-      }
-
-      function autoResizeInput() {
         questionEl.style.height = "auto";
-        const nextHeight = Math.min(questionEl.scrollHeight, 150);
-        questionEl.style.height = Math.max(46, nextHeight) + "px";
+        questionEl.style.height = Math.max(40, Math.min(questionEl.scrollHeight, 140)) + "px";
       }
 
-      function updateRoleBadge(role) {
-        roleBadge.className = "pill " + (role === "engineering" ? "pill-role-engineering" : "pill-role-general");
-        if (role === "engineering") {
-          roleBadgeText.textContent = "All 16 pages visible";
-        } else if (role === "general") {
-          roleBadgeText.textContent = "13 of 16 pages visible";
-        } else {
-          roleBadgeText.textContent = rolesMap[role] || role;
-        }
+      function visibilityText(role) {
+        if (role === "engineering") return "All 16 pages visible";
+        if (role === "general") return "13 of 16 pages visible";
+        return rolesMap[role] || role;
       }
 
       function setBusy(state) {
         busy = state;
-        sendBtn.disabled = state;
+        sendBtn.disabled = roleSelect.disabled = resetBtn.disabled = questionEl.disabled = state;
         sendBtn.textContent = state ? "Working..." : "Ask";
-        roleSelect.disabled = state;
-        resetBtn.disabled = state;
-        questionEl.disabled = state;
-        scenarioChips.forEach(function (chip) {
-          chip.disabled = state;
-        });
+        chips.forEach(function (c) { c.disabled = state; });
       }
 
-      function renderWelcome(noticeText) {
+      function renderWelcome(text, ephemeral) {
         logEl.replaceChildren();
-        if (noticeText) {
-          logEl.appendChild(el("div", "system-banner", noticeText));
-        }
-
-        const card = el("div", "welcome-card");
-        card.appendChild(el("h2", "", "Grounded Technical Specification Lookup"));
-        card.appendChild(
-          el(
-            "p",
-            "",
-            "Ask about NovaSeal Industrial conveyor belts, rotary shaft seals, gaskets, drawings, revisions, or customer catalogs. Pick any quick-try scenario above or enter a question below."
-          )
-        );
-
-        const grid = el("div", "welcome-grid");
-
-        const item1 = el("div", "welcome-item");
-        item1.appendChild(el("strong", "", "Role-Scoped SQLite FTS5"));
-        item1.appendChild(
-          el("span", "", "Switch between General and Engineering to see restricted specs enforced at the database boundary.")
-        );
-        grid.appendChild(item1);
-
-        const item2 = el("div", "welcome-item");
-        item2.appendChild(el("strong", "", "Deterministic Verification"));
-        item2.appendChild(
-          el("span", "", "Every numeric spec is cited back to extracted page records, with conflict, draft, and revision callouts.")
-        );
-        grid.appendChild(item2);
-
-        const item3 = el("div", "welcome-item");
-        item3.appendChild(el("strong", "", "Auditable Tool Trace"));
-        item3.appendChild(
-          el("span", "", "Inspect each tool round, seen record IDs, and direct PDF/page preview links on every response.")
-        );
-        grid.appendChild(item3);
-
-        card.appendChild(grid);
-        logEl.appendChild(card);
-      }
-
-      function clearWelcomeIfPresent() {
-        const welcome = logEl.querySelector(".welcome-card");
-        if (welcome) {
-          welcome.remove();
-        }
-      }
-
-      function appendUserBubble(question) {
-        clearWelcomeIfPresent();
-        const row = el("div", "msg-user");
-        row.appendChild(el("div", "user-bubble", question));
-        logEl.appendChild(row);
-        scrollToBottom();
-      }
-
-      function appendLoadingCard() {
-        const card = el("div", "assistant-card");
-        const header = el("div", "card-header");
-        const left = el("div", "card-header-left");
-        left.appendChild(el("span", "status-pill status-clarify", "Searching"));
-        left.appendChild(el("span", "corpus-tag", corpusLabelEl.textContent || "NovaSeal Corpus"));
-        header.appendChild(left);
-        card.appendChild(header);
-
-        const body = el("div", "card-body");
-        body.appendChild(el("div", "loading-text", "Querying role-scoped technical index and verifying records..."));
-        card.appendChild(body);
-
-        logEl.appendChild(card);
-        scrollToBottom();
-        return card;
+        const notice = el("div", "welcome-card", text);
+        if (ephemeral) notice.setAttribute("data-ephemeral", "1");
+        logEl.appendChild(notice);
       }
 
       function buildErrorCard(title, message) {
-        const card = el("div", "assistant-card card-error");
-        const header = el("div", "card-header");
-        const left = el("div", "card-header-left");
-        left.appendChild(el("span", "status-pill status-error", title || "Error"));
-        header.appendChild(left);
-        card.appendChild(header);
-
-        const body = el("div", "card-body");
-        body.appendChild(el("div", "answer-text", message));
-        card.appendChild(body);
+        const card = el("div", "assistant-card");
+        const meta = el("div", "reply-meta");
+        meta.appendChild(el("span", "reply-status", title || "Error"));
+        card.append(meta, el("div", "answer-text", message));
         return card;
       }
 
-      function formatMetrics(reply) {
-        const rounds = reply.trace && typeof reply.trace.rounds === "number" ? reply.trace.rounds : 0;
-        const roundLabel = rounds === 1 ? "1 tool round" : rounds + " tool rounds";
-        const seconds = typeof reply.seconds === "number" ? reply.seconds.toFixed(2) + " s" : "0.00 s";
-        const cost = typeof reply.cost === "number" ? "$" + reply.cost.toFixed(4) : "$0.0000";
-        return roundLabel + " \u00b7 " + seconds + " \u00b7 " + cost;
-      }
-
-      function buildWarningsSection(warnings) {
-        if (!Array.isArray(warnings) || warnings.length === 0) {
-          return null;
-        }
+      function buildWarnings(warnings) {
+        if (!Array.isArray(warnings) || !warnings.length) return null;
         const wrap = el("div", "warnings-list");
         warnings.forEach(function (w) {
           const kind = String(w && w.kind ? w.kind : "warning");
-          const safeKind = kind.replace(/[^a-z0-9_-]/gi, "");
-          const box = el("div", "warning-box warning-" + safeKind);
-          const badgeLabel = WARNING_LABELS[kind] || kind.toUpperCase();
-          box.appendChild(el("span", "warning-badge", badgeLabel));
-          const text = String(w && w.text ? w.text : "");
+          const prefix = WARNING_LABELS[kind] || kind.charAt(0).toUpperCase() + kind.slice(1) + ":";
+          let text = String(w && w.text ? w.text : "");
+          if (text.toLowerCase().startsWith(prefix.toLowerCase())) text = text.slice(prefix.length).trimStart();
           const page = w && w.page ? " (" + String(w.page) + ")" : "";
-          box.appendChild(el("span", "", text + page));
+          const box = el("div", "warning-box");
+          box.append(el("span", "warning-prefix", prefix), txt(" " + text + page));
           wrap.appendChild(box);
         });
         return wrap;
       }
 
-      function buildRecordsSection(records) {
-        if (!Array.isArray(records) || records.length === 0) {
-          return null;
-        }
-        const section = el("div", "records-section");
-        section.appendChild(el("div", "section-title", "Verified Records (" + records.length + ")"));
-
-        const tableWrap = el("div", "table-wrap");
-        const table = el("table", "records-table");
-        const thead = el("thead");
-        const headRow = el("tr");
-        ["Product", "Property", "Value", "Unit", "Tolerance", "Conditions", "Source Page"].forEach(function (col) {
-          headRow.appendChild(el("th", "", col));
+      function buildRecords(records) {
+        if (!Array.isArray(records) || !records.length) return null;
+        const wrap = el("div", "table-wrap"), table = el("table", "records-table");
+        const thead = el("thead"), headRow = el("tr"), tbody = el("tbody");
+        ["Product", "Property", "Value", "Unit", "Tolerance", "Conditions", "Source Page"].forEach(function (c) {
+          headRow.appendChild(el("th", "", c));
         });
         thead.appendChild(headRow);
-        table.appendChild(thead);
 
-        const tbody = el("tbody");
         records.forEach(function (r) {
-          const tr = el("tr");
-          if (r && r.status === "conflict") {
-            tr.className = "row-conflict";
-          }
-
-          tr.appendChild(el("td", "mono-cell", r.product_code || "\u2014"));
-          tr.appendChild(el("td", "", r.property || "\u2014"));
-
-          const valTd = el("td");
-          valTd.appendChild(el("span", "mono-cell", r.value || "\u2014"));
-          if (r && r.status === "conflict") {
-            valTd.appendChild(el("span", "conflict-chip", "Conflict"));
-          }
-          if (r && r.note) {
-            valTd.appendChild(el("span", "record-note", r.note));
-          }
-          tr.appendChild(valTd);
-
-          tr.appendChild(el("td", "mono-cell", r.unit || "\u2014"));
-          tr.appendChild(el("td", "mono-cell", r.tolerance || "\u2014"));
-          tr.appendChild(el("td", "", r.conditions || "\u2014"));
-          tr.appendChild(el("td", "mono-cell", r.page || "\u2014"));
+          const tr = el("tr"), valTd = el("td", "wrap-cell");
+          valTd.appendChild(el("span", "mono-cell wrap-cell", r.value || "-"));
+          if (r && r.status === "conflict") valTd.appendChild(el("span", "conflict-tag", " (conflict)"));
+          if (r && r.note) valTd.appendChild(el("span", "record-note", r.note));
+          tr.append(
+            el("td", "mono-cell", r.product_code || "-"),
+            el("td", "wrap-cell", r.property || "-"),
+            valTd,
+            el("td", "mono-cell", r.unit || "-"),
+            el("td", "mono-cell", r.tolerance || "-"),
+            el("td", "wrap-cell", r.conditions || "-"),
+            el("td", "mono-cell wrap-cell", r.page || "-")
+          );
           tbody.appendChild(tr);
         });
 
-        table.appendChild(tbody);
-        tableWrap.appendChild(table);
-        section.appendChild(tableWrap);
-        return section;
+        table.append(thead, tbody);
+        wrap.appendChild(table);
+        return wrap;
       }
 
-      function isSafeLocalAssetUrl(url, prefix) {
-        return typeof url === "string" && url.startsWith(prefix);
+      function assetLink(url, prefix, label) {
+        if (typeof url !== "string" || !url.startsWith(prefix)) return null;
+        const link = el("a", "source-link", label);
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        return link;
       }
 
-      function buildSourcesSection(sources) {
-        if (!Array.isArray(sources) || sources.length === 0) {
-          return null;
-        }
+      function buildSources(sources) {
+        if (!Array.isArray(sources) || !sources.length) return null;
         const section = el("div", "sources-section");
-        section.appendChild(el("div", "section-title", "Sources"));
-
-        const list = el("div", "sources-list");
+        section.appendChild(el("div", "sources-heading", "Sources"));
         sources.forEach(function (s) {
-          const item = el("div", "source-card");
-          const pageSuffix = s && s.page !== undefined && s.page !== null ? " (p. " + s.page + ")" : "";
-          item.appendChild(el("span", "source-doc", String(s.document || "Document") + pageSuffix));
-
-          if (isSafeLocalAssetUrl(s.pdf_url, "/files/")) {
-            const pdfLink = el("a", "source-link source-pdf", "Open PDF (p. " + (s.page || 1) + ")");
-            pdfLink.href = s.pdf_url;
-            pdfLink.target = "_blank";
-            pdfLink.rel = "noopener noreferrer";
-            item.appendChild(pdfLink);
-          }
-
-          if (isSafeLocalAssetUrl(s.image_url, "/pages/")) {
-            const imgLink = el("a", "source-link source-img", "View page preview");
-            imgLink.href = s.image_url;
-            imgLink.target = "_blank";
-            imgLink.rel = "noopener noreferrer";
-            item.appendChild(imgLink);
-          }
-
-          list.appendChild(item);
+          const row = el("div");
+          const p = s && s.page !== undefined && s.page !== null ? " (p. " + s.page + ")" : "";
+          row.appendChild(el("span", "source-doc", String(s.document || "Document") + p));
+          const pdf = assetLink(s.pdf_url, "/files/", "Open PDF");
+          const img = assetLink(s.image_url, "/pages/", "Page preview");
+          if (pdf || img) row.appendChild(txt(": "));
+          if (pdf) row.appendChild(pdf);
+          if (pdf && img) row.appendChild(txt(" \u00b7 "));
+          if (img) row.appendChild(img);
+          section.appendChild(row);
         });
-
-        section.appendChild(list);
         return section;
       }
 
-      function formatCallOutcome(call) {
-        if (!call || typeof call !== "object") {
-          return "";
-        }
-        if (call.error) {
-          return "error: " + String(call.error);
-        }
-        if (typeof call.hits === "number" && typeof call.total === "number") {
-          return call.hits + " / " + call.total + " hits";
-        }
-        if (typeof call.hits === "number") {
-          return call.hits + (call.hits === 1 ? " hit" : " hits");
-        }
-        if (typeof call.total === "number") {
-          return call.total + " total";
-        }
-        if (typeof call.returned === "number") {
-          return call.returned + " returned";
-        }
-        if (call.summary) {
-          return String(call.summary);
-        }
-        return "";
+      function formatOutcome(c) {
+        if (!c || typeof c !== "object") return "";
+        if (c.error) return "(error: " + String(c.error) + ")";
+        if (typeof c.hits === "number" && typeof c.total === "number") return "(" + c.hits + "/" + c.total + " hits)";
+        if (typeof c.hits === "number") return "(" + plural(c.hits, "hit") + ")";
+        if (typeof c.total === "number") return "(" + c.total + " total)";
+        if (typeof c.returned === "number") return "(" + c.returned + " returned)";
+        return c.summary ? "(" + String(c.summary) + ")" : "";
       }
 
-      function buildTraceSection(reply) {
+      function buildTrace(reply) {
         const trace = reply && reply.trace;
-        if (!trace || typeof trace !== "object") {
-          return null;
-        }
+        if (!trace || typeof trace !== "object") return null;
 
         const calls = Array.isArray(trace.calls) ? trace.calls : [];
         const rounds = typeof trace.rounds === "number" ? trace.rounds : 0;
         const toolCalls = typeof trace.tool_calls === "number" ? trace.tool_calls : calls.length;
-        const historyCount = Array.isArray(trace.history)
-          ? trace.history.length
-          : typeof trace.history === "number"
-          ? trace.history
-          : 0;
+        const history = Array.isArray(trace.history) ? trace.history.length : (typeof trace.history === "number" ? trace.history : 0);
         const seenPages = Array.isArray(trace.seen_page_ids) ? trace.seen_page_ids.length : 0;
         const seenRecords = Array.isArray(trace.seen_record_ids) ? trace.seen_record_ids.length : 0;
-        const citedRecords = Array.isArray(trace.cited_record_ids) ? trace.cited_record_ids.length : 0;
+        const cited = Array.isArray(trace.cited_record_ids) ? trace.cited_record_ids.length : 0;
 
         const details = el("details", "trace-box");
-        let summaryText =
-          "Tool-Call Trace \u00b7 " +
-          rounds +
-          (rounds === 1 ? " round" : " rounds") +
-          ", " +
-          toolCalls +
-          (toolCalls === 1 ? " tool call" : " tool calls") +
-          " \u00b7 Memory turns used: " +
-          historyCount;
-        if (trace.precheck) {
-          summaryText += " \u00b7 Precheck: " + String(trace.precheck);
-        }
-        details.appendChild(el("summary", "", summaryText));
+        let summary = "Tool trace: " + plural(rounds, "round") + ", " + plural(toolCalls, "call") + ", " + plural(history, "memory turn");
+        if (trace.precheck) summary += " \u00b7 precheck: " + String(trace.precheck);
+        details.appendChild(el("summary", "", summary));
 
         const body = el("div", "trace-body");
+        body.appendChild(el("div", "trace-meta",
+          "model: " + (reply.model || "unknown") + " \u00b7 seen pages: " + seenPages +
+          " \u00b7 seen records: " + seenRecords + " \u00b7 cited: " + cited + " \u00b7 memory turns: " + history
+        ));
+        if (trace.precheck) body.appendChild(el("div", "trace-meta", "precheck: " + String(trace.precheck)));
 
-        const metaRow = el("div", "trace-meta");
-        metaRow.appendChild(el("span", "trace-stat", "model: " + (reply.model || "unknown")));
-        metaRow.appendChild(el("span", "trace-stat", "seen pages: " + seenPages));
-        metaRow.appendChild(el("span", "trace-stat", "seen records: " + seenRecords));
-        metaRow.appendChild(el("span", "trace-stat", "cited records: " + citedRecords));
-        metaRow.appendChild(el("span", "trace-stat", "memory turns: " + historyCount));
-        body.appendChild(metaRow);
-
-        if (trace.precheck) {
-          body.appendChild(el("div", "trace-precheck", "Precheck gate: " + String(trace.precheck)));
-        }
-
-        if (calls.length > 0) {
+        if (calls.length) {
           const list = el("ul", "trace-calls");
           calls.forEach(function (call, idx) {
             const li = el("li", "trace-call-item");
-            const roundNum = call && call.round !== undefined && call.round !== null ? call.round : idx + 1;
-            li.appendChild(el("span", "trace-round", "R" + roundNum));
-            const toolName = (call && (call.tool || call.name)) || "tool";
-            li.appendChild(el("span", "trace-tool", toolName));
-
+            const rNum = call && call.round !== undefined && call.round !== null ? call.round : idx + 1;
             const rawArgs = call && (call.args !== undefined ? call.args : call.arguments);
             let argsText = "{}";
             if (rawArgs !== undefined && rawArgs !== null) {
-              try {
-                argsText = typeof rawArgs === "string" ? rawArgs : JSON.stringify(rawArgs);
-              } catch (_err) {
-                argsText = String(rawArgs);
-              }
+              try { argsText = typeof rawArgs === "string" ? rawArgs : JSON.stringify(rawArgs); }
+              catch (_err) { argsText = String(rawArgs); }
             }
-            li.appendChild(el("span", "trace-args", argsText));
-
-            const outcome = formatCallOutcome(call);
-            if (outcome) {
-              li.appendChild(el("span", "trace-outcome", outcome));
-            }
+            li.append(
+              el("span", "trace-round", "R" + rNum),
+              el("span", "trace-tool", (call && (call.tool || call.name)) || "tool"),
+              el("span", "trace-args", argsText)
+            );
+            const outcome = formatOutcome(call);
+            if (outcome) li.appendChild(el("span", "trace-outcome", outcome));
             list.appendChild(li);
           });
           body.appendChild(list);
         } else {
-          body.appendChild(el("div", "trace-stat", "No tool calls executed for this response."));
+          body.appendChild(el("div", "trace-meta", "No tool calls executed."));
         }
 
         details.appendChild(body);
@@ -1390,61 +444,34 @@
 
       function buildReplyCard(reply) {
         const card = el("div", "assistant-card");
-
-        const header = el("div", "card-header");
-        const left = el("div", "card-header-left");
         const statusKey = String(reply.status || "unverified");
-        const safeStatus = statusKey.replace(/[^a-z0-9_-]/gi, "");
-        const statusLabel = STATUS_LABELS[statusKey] || statusKey;
-        left.appendChild(el("span", "status-pill status-" + safeStatus, statusLabel));
-        if (reply.label) {
-          left.appendChild(el("span", "corpus-tag", reply.label));
-        }
-        header.appendChild(left);
-        header.appendChild(el("span", "card-metrics", formatMetrics(reply)));
-        card.appendChild(header);
+        const rounds = reply.trace && typeof reply.trace.rounds === "number" ? reply.trace.rounds : 0;
+        const seconds = typeof reply.seconds === "number" ? reply.seconds.toFixed(2) + " s" : "0.00 s";
+        const cost = typeof reply.cost === "number" && reply.cost > 0 ? " \u00b7 $" + reply.cost.toFixed(4) : "";
 
-        const body = el("div", "card-body");
-        body.appendChild(el("div", "answer-text", reply.text || ""));
-
-        const warningsEl = buildWarningsSection(reply.warnings);
-        if (warningsEl) {
-          body.appendChild(warningsEl);
-        }
-
-        const recordsEl = buildRecordsSection(reply.records);
-        if (recordsEl) {
-          body.appendChild(recordsEl);
-        }
-
-        const sourcesEl = buildSourcesSection(reply.sources);
-        if (sourcesEl) {
-          body.appendChild(sourcesEl);
-        }
-
-        const traceEl = buildTraceSection(reply);
-        if (traceEl) {
-          body.appendChild(traceEl);
-        }
-
-        card.appendChild(body);
+        const meta = el("div", "reply-meta");
+        meta.append(
+          el("span", "reply-status", STATUS_LABELS[statusKey] || statusKey),
+          txt(" \u00b7 " + plural(rounds, "round") + " \u00b7 " + seconds + cost)
+        );
+        card.append(meta, el("div", "answer-text", reply.text || ""));
+        [buildWarnings(reply.warnings), buildRecords(reply.records), buildSources(reply.sources), buildTrace(reply)]
+          .forEach(function (part) { if (part) card.appendChild(part); });
         return card;
       }
 
-      async function apiRequest(url, options) {
+      async function api(url, payload) {
+        const headers = { "X-Demo-Token": TOKEN };
+        const options = { method: payload === undefined ? "GET" : "POST", headers: headers, credentials: "same-origin" };
+        if (payload !== undefined) {
+          headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(payload);
+        }
         const response = await fetch(url, options);
         let data = null;
-        try {
-          data = await response.json();
-        } catch (_err) {
-          data = null;
-        }
+        try { data = await response.json(); } catch (_err) { data = null; }
         if (!response.ok) {
-          const message =
-            data && data.error && data.error.message
-              ? data.error.message
-              : "Request failed with status " + response.status + ".";
-          const err = new Error(message);
+          const err = new Error(data && data.error && data.error.message ? data.error.message : "Request failed (" + response.status + ").");
           err.status = response.status;
           throw err;
         }
@@ -1453,64 +480,40 @@
 
       async function loadState() {
         try {
-          const state = await apiRequest("/api/state", {
-            method: "GET",
-            headers: { "X-Demo-Token": TOKEN },
-            credentials: "same-origin",
-          });
+          const state = await api("/api/state");
           rolesMap = state.roles || rolesMap;
           roleSelect.replaceChildren();
           Object.keys(rolesMap).forEach(function (key) {
-            const option = el("option", "", rolesMap[key]);
-            option.value = key;
-            roleSelect.appendChild(option);
+            const opt = el("option", "", rolesMap[key]);
+            opt.value = key;
+            roleSelect.appendChild(opt);
           });
           currentRole = state.role || "general";
           roleSelect.value = currentRole;
           conversationId = state.conversation_id || "";
-          corpusLabelEl.textContent = state.label || "NovaSeal Technical Corpus";
-          modelEl.textContent = "Model: " + (state.model || "demo");
-          updateRoleBadge(currentRole);
-          renderWelcome("");
+          modelEl.textContent = state.model || "demo";
+          roleBadgeText.textContent = visibilityText(currentRole);
+          renderWelcome("Role: " + (rolesMap[currentRole] || currentRole) + " (" + visibilityText(currentRole).toLowerCase() + "). Ask a question or pick an example above.", true);
           questionEl.focus();
         } catch (err) {
-          logEl.replaceChildren(
-            buildErrorCard(
-              "Session Error",
-              (err && err.message ? err.message : "Unable to load session state.") + " Reload the page to reconnect."
-            )
-          );
+          logEl.replaceChildren(buildErrorCard("Session Error", (err && err.message ? err.message : "Unable to load session state.") + " Reload the page to reconnect."));
         }
       }
 
-      async function switchOrResetRole(targetRole, noticePrefix) {
-        if (busy) {
-          return;
-        }
+      async function switchOrResetRole(targetRole) {
+        if (busy) return;
         setBusy(true);
         try {
-          const data = await apiRequest("/api/role", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Demo-Token": TOKEN,
-            },
-            credentials: "same-origin",
-            body: JSON.stringify({ role: targetRole }),
-          });
+          const data = await api("/api/role", { role: targetRole });
           currentRole = data.role;
           conversationId = data.conversation_id;
           roleSelect.value = currentRole;
-          updateRoleBadge(currentRole);
-          const roleName = rolesMap[currentRole] || currentRole;
-          const visibility = currentRole === "engineering" ? "all 16 pages visible" : "13 of 16 pages visible";
-          renderWelcome(noticePrefix + " Role: " + roleName + " (" + visibility + "). Server memory reset.");
+          roleBadgeText.textContent = visibilityText(currentRole);
+          renderWelcome("Role: " + (rolesMap[currentRole] || currentRole) + " (" + visibilityText(currentRole).toLowerCase() + "). Server memory reset.", false);
           questionEl.focus();
         } catch (err) {
           roleSelect.value = currentRole;
-          logEl.appendChild(
-            buildErrorCard("Role Switch Failed", err && err.message ? err.message : "Unable to update role.")
-          );
+          logEl.appendChild(buildErrorCard("Role Switch Failed", err && err.message ? err.message : "Unable to update role."));
           scrollToBottom();
         } finally {
           setBusy(false);
@@ -1519,35 +522,25 @@
 
       async function submitQuestion(rawQuestion) {
         const question = rawQuestion.trim();
-        if (!question || busy) {
-          return;
-        }
+        if (!question || busy) return;
         setBusy(true);
         questionEl.value = "";
-        updateCharCount();
-        autoResizeInput();
-        appendUserBubble(question);
-        const placeholder = appendLoadingCard();
+        syncInput();
+        const welcome = logEl.querySelector('.welcome-card[data-ephemeral="1"]');
+        if (welcome) welcome.remove();
+        const row = el("div", "msg-user");
+        row.appendChild(el("div", "user-bubble", question));
+        const placeholder = el("div", "assistant-card");
+        placeholder.appendChild(el("div", "loading-text", "Searching technical index..."));
+        logEl.append(row, placeholder);
+        scrollToBottom();
 
         try {
-          const reply = await apiRequest("/api/chat", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Demo-Token": TOKEN,
-            },
-            credentials: "same-origin",
-            body: JSON.stringify({
-              conversation_id: conversationId,
-              question: question,
-            }),
-          });
+          const reply = await api("/api/chat", { conversation_id: conversationId, question: question });
           placeholder.replaceWith(buildReplyCard(reply));
         } catch (err) {
           const title = err && err.status === 403 ? "Session Expired" : err && err.status === 503 ? "Model Unavailable" : "Request Error";
-          placeholder.replaceWith(
-            buildErrorCard(title, err && err.message ? err.message : "Unexpected network error.")
-          );
+          placeholder.replaceWith(buildErrorCard(title, err && err.message ? err.message : "Unexpected network error."));
         } finally {
           setBusy(false);
           scrollToBottom();
@@ -1556,41 +549,22 @@
       }
 
       roleSelect.addEventListener("change", function () {
-        const nextRole = roleSelect.value;
-        if (nextRole === currentRole) {
-          return;
-        }
-        switchOrResetRole(nextRole, "Role switched.");
+        if (roleSelect.value !== currentRole) switchOrResetRole(roleSelect.value);
       });
-
-      resetBtn.addEventListener("click", function () {
-        switchOrResetRole(currentRole, "New conversation started.");
-      });
-
-      scenarioChips.forEach(function (chip) {
+      resetBtn.addEventListener("click", function () { switchOrResetRole(currentRole); });
+      chips.forEach(function (chip) {
         chip.addEventListener("click", function () {
           const q = chip.getAttribute("data-question") || "";
-          if (!q || busy) {
-            return;
-          }
-          questionEl.value = q;
-          updateCharCount();
-          submitQuestion(q);
+          if (q && !busy) { questionEl.value = q; syncInput(); submitQuestion(q); }
         });
       });
-
-      questionEl.addEventListener("input", function () {
-        updateCharCount();
-        autoResizeInput();
-      });
-
+      questionEl.addEventListener("input", syncInput);
       questionEl.addEventListener("keydown", function (event) {
         if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
           event.preventDefault();
           submitQuestion(questionEl.value);
         }
       });
-
       formEl.addEventListener("submit", function (event) {
         event.preventDefault();
         submitQuestion(questionEl.value);
