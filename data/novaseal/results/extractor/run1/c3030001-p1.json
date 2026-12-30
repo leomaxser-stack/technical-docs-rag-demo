@@ -1,0 +1,81 @@
+{
+  "page_id": "c3030001-p1",
+  "document_id": "c3030001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "8810400215",
+    "product_title": "Rotary Shaft Seal Ring 45x65x10 (Rev A)",
+    "material": "PTFE Composite",
+    "description": "Machined rotary shaft seal drawing, initial Rev A release",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "elaboration_date": "14/03/2023",
+    "drawing_date": "14/03/2023"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Summit Pumps Ltd.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Inner Diameter",
+      "value": "45",
+      "unit": "mm",
+      "tolerance": "±0.05 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Outer Diameter",
+      "value": "65",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Width",
+      "value": "10",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Max Shaft Speed",
+      "value": "12",
+      "unit": "m/s",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Revision",
+      "value": "Rev A",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

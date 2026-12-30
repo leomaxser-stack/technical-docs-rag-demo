@@ -1,0 +1,61 @@
+{
+  "page_id": "g7070002-p1",
+  "document_id": "g7070002",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSV-820",
+    "product_title": "Pneumatic Rotary Actuator Seal Kit",
+    "material": "Fluoroelastomer FKM",
+    "description": "Replacement seal kit for pneumatic rotary actuators",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Kestrel Valve Systems",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Priya Nair",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-20 to 200",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Pressure Rating",
+      "value": "16",
+      "unit": "bar",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Cycle Life",
+      "value": "500000",
+      "unit": "cycles",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

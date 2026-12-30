@@ -1,0 +1,66 @@
+{
+  "page_id": "f6060001-p1",
+  "document_id": "f6060001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSC-500",
+    "product_title": "Thermal Sleeve Series Catalog Excerpt",
+    "material": "Silicone Fiberglass",
+    "description": "Multi-product thermal sleeve overview covering NSC-500 and NSC-520",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-03-01"
+  },
+  "values": [
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "260",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-500"
+    },
+    {
+      "property": "Dielectric Strength",
+      "value": "10",
+      "unit": "kV",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-500"
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "315",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-520"
+    },
+    {
+      "property": "Flame Rating",
+      "value": "UL 94 V-0",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-520"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "page_id": "f6060001-p2",
+  "document_id": "f6060001",
+  "physical_page": 2,
+  "document": {
+    "product_code": "NSC-610",
+    "product_title": "Braided Packing Series Catalog Excerpt",
+    "material": "PTFE Graphite",
+    "description": "Multi-product pump packing excerpt covering NSC-610 and NSC-620",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-03-01"
+  },
+  "values": [
+    {
+      "property": "Sales Rep",
+      "value": "Marcus Chen",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-200 to 280",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-610"
+    },
+    {
+      "property": "Max Shaft Speed",
+      "value": "20",
+      "unit": "m/s",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-610"
+    },
+    {
+      "property": "pH Range",
+      "value": "0-14",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-610"
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-100 to 240",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": "",
+      "product_code": "NSC-620"
+    }
+  ]
+}

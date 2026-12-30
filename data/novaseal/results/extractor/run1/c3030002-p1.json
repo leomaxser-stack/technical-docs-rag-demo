@@ -1,0 +1,90 @@
+{
+  "page_id": "c3030002-p1",
+  "document_id": "c3030002",
+  "physical_page": 1,
+  "document": {
+    "product_code": "8810400215",
+    "product_title": "Rotary Shaft Seal Ring 45x65x10 (Rev B)",
+    "material": "PTFE Composite",
+    "description": "Updated rotary shaft seal drawing with tighter tolerance and higher speed rating",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "elaboration_date": "22/09/2025",
+    "drawing_date": "22/09/2025"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Summit Pumps Ltd.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Inner Diameter",
+      "value": "45",
+      "unit": "mm",
+      "tolerance": "±0.02 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Outer Diameter",
+      "value": "65",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Width",
+      "value": "10",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Max Shaft Speed",
+      "value": "18",
+      "unit": "m/s",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Revision",
+      "value": "Rev B",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Revision Note",
+      "value": "Updated lip profile for higher shaft speed",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

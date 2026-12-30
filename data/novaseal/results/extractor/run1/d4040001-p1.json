@@ -1,0 +1,62 @@
+{
+  "page_id": "d4040001-p1",
+  "document_id": "d4040001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "8890550099",
+    "product_title": "Cryogenic Turbine Labyrinth Seal",
+    "material": "Inconel 718 / Graphite",
+    "description": "Restricted engineering drawing for cryogenic propulsion seal",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-11-04"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Vanguard Propulsion Corp.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Devon Brooks",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-196 to 540",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Burst Pressure",
+      "value": "120",
+      "unit": "bar",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Clearance",
+      "value": "0.08",
+      "unit": "mm",
+      "tolerance": "±0.01 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

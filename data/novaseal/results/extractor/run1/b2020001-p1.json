@@ -1,0 +1,89 @@
+{
+  "page_id": "b2020001-p1",
+  "document_id": "b2020001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSG-704",
+    "product_title": "High-Pressure Spiral Flange Gasket",
+    "material": "EPDM Rubber",
+    "description": "Flange sealing gasket with conflicting compound and color entries on the source sheet",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-01-20"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Redwood Chemical Works",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Marcus Chen",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Material",
+      "value": "EPDM Rubber",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "conflict",
+      "note": "Header table states EPDM Rubber"
+    },
+    {
+      "property": "Material",
+      "value": "Viton Fluoroelastomer",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "conflict",
+      "note": "Footer note states Viton Fluoroelastomer"
+    },
+    {
+      "property": "Color",
+      "value": "Black",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "conflict",
+      "note": "Spec row states Black"
+    },
+    {
+      "property": "Color",
+      "value": "Rust Brown",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "conflict",
+      "note": "Packaging label states Rust Brown"
+    },
+    {
+      "property": "Thickness",
+      "value": "3.2",
+      "unit": "mm",
+      "tolerance": "±0.2 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Max Pressure",
+      "value": "40",
+      "unit": "bar",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

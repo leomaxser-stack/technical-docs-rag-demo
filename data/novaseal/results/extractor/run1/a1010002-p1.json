@@ -1,0 +1,71 @@
+{
+  "page_id": "a1010002-p1",
+  "document_id": "a1010002",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSB-145",
+    "product_title": "NovaClean PTFE Washdown Belt",
+    "material": "PTFE Woven Belt",
+    "description": "Non-stick sanitary conveyor belt for pastry and dough transfer",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-05-03"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Hearthstone Bakery Co.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Marcus Chen",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Food Grade",
+      "value": "Sanitary Food-Grade PTFE",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "125-150",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "Continuous duty",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Application",
+      "value": "Hot bakery proofing and pastry transfer line",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Thickness",
+      "value": "1.2",
+      "unit": "mm",
+      "tolerance": "±0.05 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

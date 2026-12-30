@@ -1,0 +1,19 @@
+{
+  "label": "NovaSeal Industrial Technical Corpus",
+  "sources": [
+    "."
+  ],
+  "selection_file": "selection.json",
+  "extractor_dir": "results/extractor/run1",
+  "renders_dir": "renders",
+  "restricted_documents": [
+    "c3030003",
+    "d4040001",
+    "d4040002"
+  ],
+  "curation": {
+    "g7070002-p1": {
+      "older_version": "Curation note: superseded by the 2026 actuator seal revision pack (no date printed on sheet)."
+    }
+  }
+}

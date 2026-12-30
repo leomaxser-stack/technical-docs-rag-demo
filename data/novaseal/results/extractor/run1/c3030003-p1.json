@@ -1,0 +1,63 @@
+{
+  "page_id": "c3030003-p1",
+  "document_id": "c3030003",
+  "physical_page": 1,
+  "document": {
+    "product_code": "8810400215",
+    "product_title": "Rotary Shaft Seal Ring 45x65x10 (Rev C Prototype)",
+    "material": "PTFE Carbon-Filled",
+    "description": "Internal engineering prototype revision with carbon-filled compound",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "elaboration_date": "10/01/2026",
+    "drawing_date": "10/01/2026"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Summit Pumps Ltd.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Devon Brooks",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Inner Diameter",
+      "value": "45",
+      "unit": "mm",
+      "tolerance": "±0.01 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Max Shaft Speed",
+      "value": "24",
+      "unit": "m/s",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Revision",
+      "value": "Rev C Prototype",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

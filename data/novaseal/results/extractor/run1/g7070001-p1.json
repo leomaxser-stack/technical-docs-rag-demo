@@ -1,0 +1,71 @@
+{
+  "page_id": "g7070001-p1",
+  "document_id": "g7070001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSM-440",
+    "product_title": "Kiln Dust Collector Bag",
+    "material": "Aramid Felt 550",
+    "description": "High-temperature kiln exhaust filter bag with heavy aramid felt",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-08-19"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Northstar Cement Plant B",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "200",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Air Permeability",
+      "value": "140",
+      "unit": "L/dm2/min",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Diameter",
+      "value": "160",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Length",
+      "value": "2400",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

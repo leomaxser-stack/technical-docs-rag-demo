@@ -1,0 +1,80 @@
+{
+  "page_id": "a1010001-p1",
+  "document_id": "a1010001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSB-210",
+    "product_title": "NovaFlex Silicone Bakery Belt",
+    "material": "Silicone-Coated Fiberglass",
+    "description": "High-temperature food-contact conveyor belt for baking lines",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-04-12"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Hearthstone Bakery Co.",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Food Grade",
+      "value": "F.D.A. Food Contact Compliant",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "140-180",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "Continuous baking line",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Application",
+      "value": "Hot bakery oven discharge and biscuit cooling line",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Thickness",
+      "value": "1.8",
+      "unit": "mm",
+      "tolerance": "±0.1 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Width",
+      "value": "600",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "page_id": "e5050002-p1",
+  "document_id": "e5050002",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSF-001",
+    "product_title": "Custom Belt and Gasket Order Form",
+    "material": "",
+    "description": "Blank intake form for custom industrial orders",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": true
+  },
+  "values": [
+    {
+      "property": "Customer Name",
+      "value": "",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "blank",
+      "note": ""
+    },
+    {
+      "property": "Belt Width",
+      "value": "",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "blank",
+      "note": ""
+    },
+    {
+      "property": "Target Temperature",
+      "value": "",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "blank",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "page_id": "a1010004-p1",
+  "document_id": "a1010004",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSB-085",
+    "product_title": "CoolLine PU Chilled Conveyor Belt",
+    "material": "Polyurethane",
+    "description": "Cold-room sanitary belt for chilled dairy packaging",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-02-10"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "FrostPeak Dairy",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Priya Nair",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Food Grade",
+      "value": "FDA Sanitary Grade",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-20 to 80",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "Chilled washdown",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Application",
+      "value": "Chilled dairy packaging conveyor",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Thickness",
+      "value": "2.0",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

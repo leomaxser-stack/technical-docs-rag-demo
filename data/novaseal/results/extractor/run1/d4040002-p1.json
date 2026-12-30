@@ -1,0 +1,62 @@
+{
+  "page_id": "d4040002-p1",
+  "document_id": "d4040002",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSX-900-PRO",
+    "product_title": "Prototype Aramid Expansion Joint",
+    "material": "Para-Aramid Composite",
+    "description": "Restricted pre-production expansion joint specification",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-10-15"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Apex Defense Dynamics",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Devon Brooks",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "310",
+      "unit": "°C",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Max Pressure",
+      "value": "65",
+      "unit": "bar",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Axial Travel",
+      "value": "35",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

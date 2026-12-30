@@ -1,0 +1,71 @@
+{
+  "page_id": "a1010003-p1",
+  "document_id": "a1010003",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSB-400F",
+    "product_title": "ThermoBake High-Temp Silicone Belt",
+    "material": "Food-Grade Silicone",
+    "description": "Tunnel oven silicone belt rated in Fahrenheit for industrial bakeries",
+    "identity_note": "",
+    "is_draft": false,
+    "is_blank_form": false,
+    "date": "2025-06-18"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Golden Crust Mills",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Elena Vance",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Food Grade",
+      "value": "FDA 21 CFR 177.2600",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Operating Temperature",
+      "value": "-40 to 425",
+      "unit": "°F",
+      "tolerance": "",
+      "conditions": "Peak oven exposure",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Application",
+      "value": "Hot bakery tunnel oven belt",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Tensile Strength",
+      "value": "320",
+      "unit": "N/mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}

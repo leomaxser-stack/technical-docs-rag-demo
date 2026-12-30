@@ -1,0 +1,117 @@
+{
+  "root": "pdfs",
+  "pages": [
+    {
+      "page_id": "a1010001-p1",
+      "document_id": "a1010001",
+      "relative_path": "ready/technical-sheets/NSB-210 [a1010001].pdf",
+      "physical_page": 1,
+      "image": "a1010001-p1.png"
+    },
+    {
+      "page_id": "a1010002-p1",
+      "document_id": "a1010002",
+      "relative_path": "ready/technical-sheets/NSB-145 [a1010002].pdf",
+      "physical_page": 1,
+      "image": "a1010002-p1.png"
+    },
+    {
+      "page_id": "a1010003-p1",
+      "document_id": "a1010003",
+      "relative_path": "ready/technical-sheets/NSB-400F [a1010003].pdf",
+      "physical_page": 1,
+      "image": "a1010003-p1.png"
+    },
+    {
+      "page_id": "a1010004-p1",
+      "document_id": "a1010004",
+      "relative_path": "ready/technical-sheets/NSB-085 [a1010004].pdf",
+      "physical_page": 1,
+      "image": "a1010004-p1.png"
+    },
+    {
+      "page_id": "b2020001-p1",
+      "document_id": "b2020001",
+      "relative_path": "ready/technical-sheets/NSG-704 [b2020001].pdf",
+      "physical_page": 1,
+      "image": "b2020001-p1.png"
+    },
+    {
+      "page_id": "c3030001-p1",
+      "document_id": "c3030001",
+      "relative_path": "ready/product-drawings/8810400215-RevA [c3030001].pdf",
+      "physical_page": 1,
+      "image": "c3030001-p1.png"
+    },
+    {
+      "page_id": "c3030002-p1",
+      "document_id": "c3030002",
+      "relative_path": "ready/product-drawings/8810400215-RevB [c3030002].pdf",
+      "physical_page": 1,
+      "image": "c3030002-p1.png"
+    },
+    {
+      "page_id": "c3030003-p1",
+      "document_id": "c3030003",
+      "relative_path": "ready/product-drawings/8810400215-RevC-Proto [c3030003].pdf",
+      "physical_page": 1,
+      "image": "c3030003-p1.png"
+    },
+    {
+      "page_id": "d4040001-p1",
+      "document_id": "d4040001",
+      "relative_path": "ready/product-drawings/8890550099-AeroSeal [d4040001].pdf",
+      "physical_page": 1,
+      "image": "d4040001-p1.png"
+    },
+    {
+      "page_id": "d4040002-p1",
+      "document_id": "d4040002",
+      "relative_path": "ready/technical-sheets/NSX-900-PRO [d4040002].pdf",
+      "physical_page": 1,
+      "image": "d4040002-p1.png"
+    },
+    {
+      "page_id": "e5050001-p1",
+      "document_id": "e5050001",
+      "relative_path": "ready/product-drawings/NSD-312-DRAFT [e5050001].pdf",
+      "physical_page": 1,
+      "image": "e5050001-p1.png"
+    },
+    {
+      "page_id": "e5050002-p1",
+      "document_id": "e5050002",
+      "relative_path": "ready/forms/NSF-001-OrderForm [e5050002].pdf",
+      "physical_page": 1,
+      "image": "e5050002-p1.png"
+    },
+    {
+      "page_id": "f6060001-p1",
+      "document_id": "f6060001",
+      "relative_path": "ready/catalogs-and-brochures/NovaSeal-Thermal-Catalog-2025 [f6060001].pdf",
+      "physical_page": 1,
+      "image": "f6060001-p1.png"
+    },
+    {
+      "page_id": "f6060001-p2",
+      "document_id": "f6060001",
+      "relative_path": "ready/catalogs-and-brochures/NovaSeal-Thermal-Catalog-2025 [f6060001].pdf",
+      "physical_page": 2,
+      "image": "f6060001-p2.png"
+    },
+    {
+      "page_id": "g7070001-p1",
+      "document_id": "g7070001",
+      "relative_path": "ready/technical-sheets/NSM-440 [g7070001].pdf",
+      "physical_page": 1,
+      "image": "g7070001-p1.png"
+    },
+    {
+      "page_id": "g7070002-p1",
+      "document_id": "g7070002",
+      "relative_path": "ready/technical-sheets/NSV-820 [g7070002].pdf",
+      "physical_page": 1,
+      "image": "g7070002-p1.png"
+    }
+  ]
+}

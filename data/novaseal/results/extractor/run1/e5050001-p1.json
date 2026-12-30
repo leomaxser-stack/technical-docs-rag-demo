@@ -1,0 +1,62 @@
+{
+  "page_id": "e5050001-p1",
+  "document_id": "e5050001",
+  "physical_page": 1,
+  "document": {
+    "product_code": "NSD-312",
+    "product_title": "Filter Dust Sleeve 150x900 (Draft)",
+    "material": "Aramid Felt",
+    "description": "Preliminary shop drawing awaiting engineering sign-off",
+    "identity_note": "",
+    "is_draft": true,
+    "is_blank_form": false,
+    "date": "2025-07-08"
+  },
+  "values": [
+    {
+      "property": "Customer",
+      "value": "Northstar Cement Plant A",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Sales Rep",
+      "value": "Marcus Chen",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Diameter",
+      "value": "150",
+      "unit": "mm",
+      "tolerance": "±2 mm",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Length",
+      "value": "900",
+      "unit": "mm",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    },
+    {
+      "property": "Collar Type",
+      "value": "Snap-Band Steel Ring",
+      "unit": "",
+      "tolerance": "",
+      "conditions": "",
+      "status": "stated",
+      "note": ""
+    }
+  ]
+}
