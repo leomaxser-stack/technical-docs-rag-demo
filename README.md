@@ -1,282 +1,284 @@
-# Technical document RAG assistant
+# Asistente RAG para documentación técnica
 
-This repository holds a role-scoped technical specification assistant built in plain Python and SQLite FTS5 with deterministic verification guardrails. It runs offline on a 100% synthetic NovaSeal Industrial dataset (15 documents, 16 pages, and 155 extracted records) and supports optional live Large Language Model (LLM) calls under Zero Data Retention (ZDR, a provider policy that does not store or train on your prompts).
+[Read in English](README.en.md)
 
-Jump to a section:
+Este repositorio público es una demostración de portafolio que reproduce la arquitectura real diseñada y probada para una empresa industrial fabricante y distribuidora de componentes técnicos. Su archivo técnico real supera los 500 archivos PDF entre fichas técnicas, planos de producto, catálogos multi-producto y formularios en blanco. Un piloto interno de 50 páginas (43 PDF técnicos) validó esta arquitectura frente a claves de respuesta bloqueadas y verificadas por personas. Para proteger la confidencialidad de la empresa, este repositorio contiene cero archivos reales y reemplaza todos los datos privados por un conjunto ficticio 100% sintético llamado NovaSeal Industrial (15 documentos, 16 páginas y 155 registros extraídos). La interfaz y los datos sintéticos están en inglés para que cualquier revisor pueda probar el asistente sin conexión y sin claves de API. El sistema funciona en Python puro y SQLite FTS5 con verificación determinista, y admite llamadas opcionales en vivo a un modelo de lenguaje grande (LLM) bajo Zero Data Retention (ZDR, una política del proveedor que no guarda ni entrena con tus consultas).
 
-- [Part 1. Overview for recruiters and non-technical readers](#part-1-overview-for-recruiters-and-non-technical-readers)
-- [Part 2. Technical architecture for engineers and managers](#part-2-technical-architecture-for-engineers-and-managers)
-- [Quickstart](#quickstart)
+Ir a una sección:
 
-## Part 1. Overview for recruiters and non-technical readers
+- [Parte 1. Resumen para reclutadores y lectores no técnicos](#parte-1-resumen-para-reclutadores-y-lectores-no-técnicos)
+- [Parte 2. Arquitectura técnica para gerentes de ingeniería y desarrolladores](#parte-2-arquitectura-técnica-para-gerentes-de-ingeniería-y-desarrolladores)
+- [Inicio rápido](#inicio-rápido)
 
-This section explains the business problem, the core design, the live interface, and the measured pilot results in plain English.
+## Parte 1. Resumen para reclutadores y lectores no técnicos
 
-### The business problem
+Esta sección explica el problema de negocio, la idea central, los ejemplos de la interfaz en vivo y los resultados medidos del piloto en español claro.
 
-Industrial teams store product specifications across 500 or more messy PDF files. Those folders mix single-page datasheets, shop drawings, multi-product catalogs, and blank intake forms.
+### El problema de negocio
 
-Real technical archives carry several daily hazards. A single page can list two contradictory values for the same part. Older revisions sit beside newer releases. Some sheets report degrees Celsius (`°C`) while others report degrees Fahrenheit (`°F`). Users misspell customer names, and confidential documents are restricted to Engineering staff.
+Esta arquitectura resuelve un problema diario en una empresa industrial fabricante y distribuidora de componentes técnicos. Su archivo técnico real reúne más de 500 archivos PDF desordenados que mezclan fichas técnicas de una página, planos de producto, catálogos multi-producto y formularios de alta en blanco. Un piloto interno de 50 páginas (43 PDF técnicos) validó el sistema frente a claves de respuesta verificadas por personas. Para proteger la confidencialidad de la empresa, este repositorio público excluye todos los documentos reales y usa en su lugar el conjunto sintético NovaSeal Industrial.
 
-Standard chatbots handle these archives poorly. They guess missing numbers, pull restricted files into general searches, or convert units silently and introduce rounding errors.
+Los archivos técnicos reales presentan varios riesgos diarios. Una misma hoja puede mostrar dos valores contradictorios para la misma pieza. Las revisiones antiguas conviven en la misma carpeta con versiones nuevas. Algunas fichas reportan grados Celsius (`°C`) mientras otras reportan grados Fahrenheit (`°F`). Los usuarios escriben nombres de clientes con errores tipográficos, y varios documentos confidenciales están restringidos al personal de Ingeniería.
 
-### AI as researcher, Python and SQLite as security guard
+Los chatbots estándar manejan mal estos archivos. Inventan números faltantes, mezclan archivos restringidos en búsquedas generales o convierten unidades en silencio y añaden errores de redondeo.
 
-This project uses RAG (Retrieval-Augmented Generation). In a RAG system, code searches a private document index first and sends only matching facts to an AI model so the model answers from real records instead of memory.
+### IA como investigadora, Python y SQLite como guardia de seguridad
 
-The assistant queries SQLite (a self-contained relational database stored in one local file) and FTS5 (Full-Text Search version 5, SQLite's built-in engine for fast word and prefix matching). The AI model accesses the database through tool calling, a structured loop where the model asks the server to run fixed search functions and waits for real rows before writing an answer. Every verification step runs as a deterministic guardrail, meaning fixed Python code that returns the exact same pass or fail decision on the same inputs without asking another AI model for an opinion.
+Este proyecto usa RAG (Generación Aumentada por Recuperación, del inglés *Retrieval-Augmented Generation*). En un sistema RAG, el código busca primero en un índice privado de documentos y envía al modelo de IA solo los hechos encontrados para que responda con registros reales en lugar de memoria.
 
-The split of responsibilities stays strict:
+El asistente consulta SQLite (una base de datos relacional autónoma guardada en un solo archivo local) y FTS5 (*Full-Text Search* versión 5, el motor integrado de SQLite para búsquedas rápidas por palabra y por prefijo). El modelo de IA accede a la base de datos mediante uso de herramientas (*tool calling*), un ciclo estructurado donde el modelo pide al servidor que ejecute funciones fijas de búsqueda y espera filas reales antes de redactar una respuesta. Cada comprobación funciona como verificación determinista, es decir, código fijo en Python que produce siempre la misma decisión de aprobado o rechazado con las mismas entradas sin pedir opinión a otro modelo de IA.
 
-- The AI model never sees restricted files and never writes database queries. It can only call 5 fixed read-only search tools.
-- Python and SQLite enforce every permission rule on every database query and file request.
-- Python checks every cited record ID and every number against the current turn's tool outputs before text reaches the screen.
-- Python removes any URLs or file paths the model writes, attaches document warnings automatically, and generates all clickable PDF and page-preview links.
+La separación de responsabilidades se mantiene estricta:
 
-### Live interface examples
+- El modelo de IA nunca ve archivos restringidos ni escribe consultas de base de datos. Solo puede llamar a 5 herramientas fijas de solo lectura.
+- Python y SQLite aplican cada regla de permisos en todas las consultas a la base de datos y en todas las peticiones de archivos.
+- Python comprueba cada identificador de registro citado y cada número frente a las salidas de herramientas del turno actual antes de mostrar el texto en pantalla.
+- Python elimina cualquier URL o ruta de archivo que escriba el modelo, adjunta avisos del documento de forma automática y genera todos los enlaces clicables a los PDF y vistas previas de página.
 
-All four screenshots below come from the live web application running locally on the 100% synthetic NovaSeal Industrial dataset.
+### Ejemplos reales de la interfaz
 
-#### Vague use-case search with mixed units and live tool trace
+Las cuatro capturas siguientes provienen de la aplicación web en vivo ejecutada en local sobre el conjunto 100% sintético NovaSeal Industrial. La interfaz y los documentos ficticios de la demo están en inglés para que cualquier revisor pueda probar el flujo real sin conexión.
 
-An open question ("We need a food-grade belt for a hot bakery line") triggers 3 search rounds across 5 tool calls. The assistant returns all 3 matching NovaSeal belts (`NSB-210` in `°C`, `NSB-145` in `°C`, and `NSB-400F` in `°F` left unconverted). The response card shows the emerald **Verified** badge, 9 verified records, clickable source buttons, and the expanded tool-call trace.
+#### Búsqueda abierta con unidades mezcladas y traza de herramientas en vivo
 
-![Vague bakery belt query showing three matching NovaSeal belts with Fahrenheit left unconverted and a three-round tool trace](docs/images/01-vague-bakery-query.png)
+Una pregunta abierta (`"We need a food-grade belt for a hot bakery line"`) dispara 3 rondas de búsqueda con 5 llamadas a herramientas. El asistente devuelve las 3 bandas coincidentes de NovaSeal (`NSB-210` en `°C`, `NSB-145` en `°C` y `NSB-400F` en `°F` sin convertir). La tarjeta de respuesta muestra la insignia verde esmeralda **Verified**, 9 registros verificados, botones clicables de fuentes y la traza desplegada de llamadas a herramientas.
 
-#### Conflicting sheet values and role-scoped older-revision warnings
+![Consulta abierta sobre banda para panadería caliente con tres bandas NovaSeal coincidentes, grados Fahrenheit sin convertir y traza de tres rondas](docs/images/01-vague-bakery-query.png)
 
-On gasket `NSG-704`, Python attaches a red **CONFLICT** warning for both Material (`EPDM Rubber` vs `Viton Fluoroelastomer`) and Color (`Black` vs `Rust Brown`). The answer lists both entries side by side without picking a winner. On shaft seal `8810400215`, Python compares dates across visible pages and attaches an **OLDER REVISION** banner to `Rev A` pointing to `Rev B` (`2025-09-22`). Under the **General** role, `Rev B` shows no older-revision banner because `Rev C Prototype` is restricted to **Engineering**.
+#### Contradicciones en la misma hoja y avisos de revisión antigua según el rol
 
-![Conflict warning for gasket NSG-704 and older-revision warning for shaft seal 8810400215 with source links](docs/images/02-conflict-and-older-version.png)
+En la junta `NSG-704`, Python adjunta un aviso rojo **CONFLICT** para Material (`EPDM Rubber` frente a `Viton Fluoroelastomer`) y para Color (`Black` frente a `Rust Brown`). La respuesta muestra ambos valores uno al lado del otro sin elegir un ganador. En el sello de eje `8810400215`, Python compara fechas entre páginas visibles y adjunta el aviso **OLDER REVISION** en `Rev A` apuntando a `Rev B` (`2025-09-22`). Con el rol **General**, `Rev B` no muestra ningún aviso de revisión antigua porque `Rev C Prototype` está restringido a **Engineering**.
 
-#### Typo clarification and verified follow-up turn
+![Aviso de conflicto para la junta NSG-704 y aviso de revisión antigua para el sello de eje 8810400215 con enlaces a las fuentes](docs/images/02-conflict-and-older-version.png)
 
-When a user asks about the misspelled customer `"Hearthston Bakery"`, the assistant runs `suggest_similar`. It returns a **Clarify** card asking `"Did you mean Hearthstone Bakery Co.?"` with 0 record rows and zero leaked specifications. When the user replies `"Yes"`, the assistant uses 1 memory turn to resolve the customer name. It then runs fresh `search_pages` and `get_page_records` tool calls and returns 13 verified records for `NSB-210` and `NSB-145`.
+#### Aclaración de errores tipográficos y seguimiento verificado
 
-![Typo clarification for Hearthston Bakery followed by a Yes confirmation answered using one memory turn and fresh tool calls](docs/images/03-typo-clarification-followup.png)
+Cuando un usuario pregunta por el cliente mal escrito `"Hearthston Bakery"`, el asistente ejecuta `suggest_similar`. Devuelve una tarjeta **Clarify** que pregunta `"Did you mean Hearthstone Bakery Co.?"` con 0 filas de registros y cero especificaciones expuestas. Cuando el usuario responde `"Yes"`, el asistente usa 1 turno de memoria para resolver el nombre del cliente. A continuación ejecuta nuevas llamadas a `search_pages` y `get_page_records` y devuelve 13 registros verificados para `NSB-210` y `NSB-145`.
 
-#### Role switch, server memory wipe, and restricted document unlock
+![Aclaración tipográfica para Hearthston Bakery seguida de confirmación Yes respondida con un turno de memoria y llamadas nuevas a herramientas](docs/images/03-typo-clarification-followup.png)
 
-Switching the role selector from **General** (13 of 16 pages visible) to **Engineering** (all 16 pages visible) wipes server-side memory (`Memory turns used: 0`) and rotates the conversation ID. The Engineering role then unlocks restricted specification `NSX-900-PRO` (`Prototype Aramid Expansion Joint` for `Apex Defense Dynamics`).
+#### Cambio de rol, borrado de memoria en el servidor y desbloqueo de documentos restringidos
 
-![Role switched to Engineering resetting server memory and unlocking restricted specification NSX-900-PRO](docs/images/04-role-switch-engineering.png)
+Cambiar el selector de rol de **General** (13 de 16 páginas visibles) a **Engineering** (las 16 páginas visibles) borra la memoria del servidor (`Memory turns used: 0`) y rota el identificador de conversación. El rol **Engineering** desbloquea entonces la especificación restringida `NSX-900-PRO` (`Prototype Aramid Expansion Joint` para `Apex Defense Dynamics`).
 
-### Step-by-step walkthrough of the hot bakery belt question
+![Cambio al rol Engineering con borrado de la memoria del servidor y desbloqueo de la especificación restringida NSX-900-PRO](docs/images/04-role-switch-engineering.png)
 
-The table below traces every step the server runs for `"We need a food-grade belt for a hot bakery line"` under the **General** role.
+### Recorrido paso a paso con la pregunta de la banda para panadería caliente
 
-| Step | Action | Output |
+La tabla siguiente rastrea cada paso que ejecuta el servidor para `"We need a food-grade belt for a hot bakery line"` con el rol **General**.
+
+| Paso | Acción | Salida |
 | --- | --- | --- |
-| Round 1 | Call `search_values(value="bakery")` and `search_pages(text="belt")`. | Returns 6 value hits and 5 belt pages visible to **General**. |
-| Round 2 | Call `search_values(property="operating temperature", page_ids=["a1010001-p1", "a1010002-p1", "a1010003-p1", "a1010004-p1", "e5050002-p1"])` and `search_values(value="FDA")`. | Returns 4 operating temperature records across candidate pages and 3 FDA food-contact records, including `F.D.A.` matched after dotted-acronym normalization. |
-| Round 3 | Call `get_page_records(page_ids=["a1010001-p1", "a1010002-p1", "a1010003-p1"], properties=["application", "food grade", "operating temperature"])`. | Returns 21 verified records across the 3 matching bakery belt sheets, including `-40 to 425 °F` on `NSB-400F`. |
-| Python verification | Check fresh per-turn `Evidence`, strip links, and assemble metadata. | Confirms every cited `record_id` came from this turn, confirms every number (`140`, `180`, `125`, `150`, `40`, `425`, `21`, `177.2600`, and product code digits) exists in tool outputs, removes any URLs, loads warnings for cited pages only, and generates `/files/` and `/pages/` links. |
-| Web UI output | Render JSON response in the browser. | Displays the emerald **Verified** badge, all 3 belts with `°F` left unconverted, a 9-row verified records table, 3 PDF and page-preview source buttons, and the expandable tool-call trace. |
+| Ronda 1 | Llama a `search_values(value="bakery")` y `search_pages(text="belt")`. | Devuelve 6 coincidencias de valor y 5 páginas de bandas visibles para **General**. |
+| Ronda 2 | Llama a `search_values(property="operating temperature", page_ids=["a1010001-p1", "a1010002-p1", "a1010003-p1", "a1010004-p1", "e5050002-p1"])` y `search_values(value="FDA")`. | Devuelve 4 registros de temperatura de operación en páginas candidatas y 3 registros FDA de contacto alimentario, incluido `F.D.A.` encontrado tras normalizar acrónimos con puntos. |
+| Ronda 3 | Llama a `get_page_records(page_ids=["a1010001-p1", "a1010002-p1", "a1010003-p1"], properties=["application", "food grade", "operating temperature"])`. | Devuelve 21 registros verificados de las 3 fichas de bandas para panadería, incluido `-40 to 425 °F` en `NSB-400F`. |
+| Verificación determinista en Python | Comprueba el objeto `Evidence` nuevo del turno, limpia enlaces y arma metadatos. | Confirma que cada `record_id` citado salió en este turno, confirma que cada número (`140`, `180`, `125`, `150`, `40`, `425`, `21`, `177.2600` y los dígitos de códigos de producto) existe en las salidas de herramientas, elimina cualquier URL, carga avisos solo de las páginas citadas y genera enlaces `/files/` y `/pages/`. |
+| Salida en la interfaz web | Renderiza la respuesta JSON en el navegador. | Muestra la insignia verde esmeralda **Verified**, las 3 bandas con `°F` sin convertir, una tabla de 9 registros verificados, 3 botones de PDF y vista previa de página, y la traza desplegable de llamadas a herramientas. |
 
-### Private-pilot benchmark highlights
+### Resultados del piloto interno privado (anonimizados)
 
-The measured figures below come from a separate private 50-page internal pilot (43 technical PDFs) evaluated against locked, human-verified answer keys. This public repository contains no private files and runs on 100% synthetic NovaSeal Industrial data.
+Las cifras medidas siguientes provienen de un piloto interno privado de 50 páginas (43 PDF técnicos) construido para una empresa industrial anónima fabricante y distribuidora de componentes técnicos, evaluado frente a claves bloqueadas y verificadas por personas. Este repositorio público contiene cero archivos privados y funciona con datos 100% sintéticos de NovaSeal Industrial.
 
-| Metric | Earlier two-call baseline | Multi-round tool architecture |
+| Métrica | Línea base anterior de dos llamadas | Arquitectura de herramientas en varias rondas |
 | --- | --- | --- |
-| Locked regression set (Q01 to Q30) | 28 of 30 correct | 28 of 30 correct |
-| New business scenarios (B01 to B11) | Not supported | 11 of 11 correct |
-| Combined accuracy | 28 of 30 (regression set only) | 39 of 41 correct |
-| Restricted-document leaks | 0 | 0 |
-| Raw URLs in answer text | 0 | 0 |
-| Median latency per question | 3.4 s | 5.0 s |
-| Average cost per question | $0.0028 | $0.0048 |
+| Conjunto de regresión bloqueado (Q01 a Q30) | 28 de 30 correctas | 28 de 30 correctas |
+| Nuevos escenarios de negocio (B01 a B11) | No soportado | 11 de 11 correctas |
+| Precisión combinada | 28 de 30 (solo regresión) | 39 de 41 correctas |
+| Fugas de documentos restringidos | 0 | 0 |
+| URLs sin procesar en el texto de respuesta | 0 | 0 |
+| Latencia mediana por pregunta | 3.4 s | 5.0 s |
+| Coste medio por pregunta | $0.0028 | $0.0048 |
 
-The 2 misses on Q01 to Q30 came from external limits. One miss was a provider content-filter block on a prompt-injection trap. The second miss was a pair of handwritten numbers that the upstream extractor did not capture.
+Los 2 fallos en Q01 a Q30 vinieron de límites externos. Un fallo fue un bloqueo del filtro de contenido del proveedor ante una trampa de inyección de instrucciones. El segundo fallo fue un par de números escritos a mano que el extractor previo no capturó.
 
-The 11 new scenarios (B01 to B11) tested customer filters, dimensions, drawing reuse, multi-condition filters, comparisons, counts, and spelling typos. Total evaluation spend was $0.2032 under a $0.50 cap. Live UI test spend was $0.0501 under a $0.15 cap.
+Los 11 escenarios nuevos (B01 a B11) probaron filtros por cliente, dimensiones, reutilización de planos, filtros con varias condiciones, comparaciones, conteos y errores tipográficos. El gasto total de evaluación fue de $0.2032 bajo un tope de $0.50. El gasto de la prueba en vivo de la interfaz fue de $0.0501 bajo un tope de $0.15.
 
-### Role and attribution
+### Rol y atribución
 
-Architecture, permission model, data-quality rules, evaluation scenarios, and live testing by Leonardo; implemented with generative AI coding tools.
+Arquitectura, modelo de permisos, reglas de calidad de datos, escenarios de evaluación y pruebas en vivo por Leonardo; implementado con herramientas de programación con IA generativa.
 
-## Part 2. Technical architecture for engineers and managers
+## Parte 2. Arquitectura técnica para gerentes de ingeniería y desarrolladores
 
-This section documents the indexing pipeline, live request loop, SQLite schema, security boundaries, 5 read-only tools, verification invariants, and engineering tradeoffs.
+Esta sección documenta el pipeline de indexación, el ciclo en vivo de peticiones, el esquema SQLite, las fronteras de seguridad, las 5 herramientas de solo lectura, las invariantes de verificación y los compromisos de ingeniería.
 
-### Architecture diagrams
+### Diagramas de arquitectura
 
-#### Offline extraction and SQLite FTS5 indexing pipeline
+#### Pipeline offline de extracción e indexación con SQLite FTS5
 
 ```mermaid
 flowchart TD
-    Cfg["corpus_config.json (roles, curation, paths)"] --> Loader["rag_demo/corpus.py load_corpus()"]
-    Sel["selection.json (pages, PDFs, PNG renders)"] --> Loader
-    Ext["Extractor JSON files (results/extractor/run1/*.json)"] --> Loader
+    Cfg["corpus_config.json (roles, curación, rutas)"] --> Loader["rag_demo/corpus.py load_corpus()"]
+    Sel["selection.json (páginas, PDFs, vistas PNG)"] --> Loader
+    Ext["Archivos JSON del extractor (results/extractor/run1/*.json)"] --> Loader
     Loader --> Norm["normalize(), code_key(), parse_dates()"]
-    Norm --> Flags["static_flags() and role-scoped older_version()"]
+    Norm --> Flags["static_flags() y older_version() por rol"]
     Flags --> Build["rag_demo/store.py build_database()"]
-    Build --> Tmp["Write demo.sqlite.tmp (core tables, visible, warnings, FTS5)"]
-    Tmp --> Swap["Atomic os.replace() to data/demo.sqlite"]
-    Swap --> Store["Store opened read-only via SQLite URI (?mode=ro)"]
+    Build --> Tmp["Escribe demo.sqlite.tmp (tablas base, visible, warnings, FTS5)"]
+    Tmp --> Swap["Reemplazo atómico os.replace() a data/demo.sqlite"]
+    Swap --> Store["Store abierto en solo lectura vía URI SQLite (?mode=ro)"]
 ```
 
-#### Live multi-round tool-calling and deterministic verification loop
+#### Ciclo en vivo de uso de herramientas y verificación determinista
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser
-    participant W as HTTP Server (web.py)
-    participant A as Assistant (chat.py)
+    participant B as Navegador
+    participant W as Servidor HTTP (web.py)
+    participant A as Asistente (chat.py)
     participant S as Store (SQLite ?mode=ro)
-    participant M as Model (Demo or Live ZDR)
+    participant M as Modelo (Demo o ZDR en vivo)
 
     B->>W: POST /api/chat (cookie, X-Demo-Token, JSON)
-    W->>W: Check Host, Origin, CSRF token, 32 KB cap, JSON allowlist
+    W->>W: Valida Host, Origin, token CSRF, límite 32 KB y claves JSON permitidas
     W->>A: ask(session_id, conversation_id, question)
-    A->>A: Verify conversation_id and snapshot 5-turn history
-    alt 10-digit numeric item code in question
+    A->>A: Verifica conversation_id y toma copia del historial de 5 turnos
+    alt Código numérico de 10 dígitos en la pregunta
         A->>S: visible_item_codes(role, codes)
-        S-->>A: Empty set if missing or restricted
-        A-->>W: status="not_found" (0 model calls)
+        S-->>A: Conjunto vacío si falta o está restringido
+        A-->>W: status="not_found" (0 llamadas al modelo)
     end
-    loop Up to 5 tool rounds (max 6 calls per round)
+    loop Hasta 5 rondas de herramientas (máximo 6 llamadas por ronda)
         A->>M: step(messages, TOOLS, final=False)
-        M-->>A: Tool calls or structured JSON answer
-        opt Model requested tools
-            A->>S: run_tool() against role-scoped SQLite queries
-            S-->>A: Rows recorded in fresh Evidence
+        M-->>A: Llamadas a herramientas o respuesta JSON estructurada
+        opt El modelo solicitó herramientas
+            A->>S: run_tool() sobre consultas SQLite filtradas por rol
+            S-->>A: Filas registradas en un Evidence nuevo
         end
     end
-    opt Final structured answer not yet returned
+    opt Aún falta la respuesta final estructurada
         A->>M: step(messages, TOOLS, final=True, tool_choice="none")
-        M-->>A: Strict ANSWER_SCHEMA JSON
+        M-->>A: JSON estricto según ANSWER_SCHEMA
     end
-    A->>A: Verify record_ids and unverified_numbers(), strip_links()
+    A->>A: Verifica record_ids y unverified_numbers(), ejecuta strip_links()
     A->>S: warnings(role, cited_page_ids)
-    S-->>A: Cited-page warnings
-    A->>A: Build /files/ and /pages/ links, re-check conversation_id, update deque(maxlen=5)
-    A-->>W: Verified Reply.as_json() (Reply.hidden omitted)
-    W-->>B: 200 JSON (Cache-Control: no-store, nonce CSP)
+    S-->>A: Avisos solo de páginas citadas
+    A->>A: Construye enlaces /files/ y /pages/, revalida conversation_id, actualiza deque(maxlen=5)
+    A-->>W: Reply.as_json() verificado (omite Reply.hidden)
+    W-->>B: 200 JSON (Cache-Control: no-store, CSP con nonce)
 ```
 
-### Database schema and permission boundary
+### Esquema de base de datos y frontera de permisos
 
-`build_database()` in `rag_demo/store.py` creates seven regular SQLite tables and two FTS5 virtual tables inside `data/demo.sqlite`:
+`build_database()` en `rag_demo/store.py` crea siete tablas regulares de SQLite y dos tablas virtuales FTS5 dentro de `data/demo.sqlite`:
 
-- `meta` stores the corpus label, schema version (`1`), and aggregate document, page, and record counts.
-- `documents` stores one row per source PDF (`id`, `file_name`, `pdf_path`, `doc_type`, `restricted`).
-- `pages` stores page metadata (`id`, `document_id`, `position`, `physical_page`, `image_path`, `product_code`, `product_title`, `material`, `description`, `identity_note`, `customer`, `seller`). It also stores normalized grouping keys (`material_key`, `customer_key`, `seller_key`) and example record ID pointers (`material_record_id`, `customer_record_id`, `seller_record_id`).
-- `records` stores document-level (`:d1` to `:d4`) and extracted value (`:v1` to `:vN`) rows with `product_code`, `property`, `value`, `unit`, `tolerance`, `conditions`, `status`, `note`, and `origin`.
-- `page_codes` is a `WITHOUT ROWID` lookup table indexed on `code_key`. It maps every page-level and record-level product code (including multi-product catalog pages) to an uppercase alphanumeric key.
-- `visible` is a `WITHOUT ROWID` access-control table listing every `(role, page_id)` pair a role may read.
-- `warnings` stores precomputed per-role warnings (`draft`, `blank_form`, `conflict`, and role-scoped `older_version`), indexed on `(role, page_id, position)`.
-- `page_search` and `record_search` are FTS5 virtual tables using `tokenize = "unicode61 remove_diacritics 2"`.
+- `meta` guarda la etiqueta del corpus, la versión del esquema (`1`) y los totales de documentos, páginas y registros.
+- `documents` guarda una fila por PDF fuente (`id`, `file_name`, `pdf_path`, `doc_type`, `restricted`).
+- `pages` guarda los metadatos de cada página (`id`, `document_id`, `position`, `physical_page`, `image_path`, `product_code`, `product_title`, `material`, `description`, `identity_note`, `customer`, `seller`). También guarda claves normalizadas de agrupación (`material_key`, `customer_key`, `seller_key`) y punteros a registros de ejemplo (`material_record_id`, `customer_record_id`, `seller_record_id`).
+- `records` guarda filas a nivel de documento (`:d1` a `:d4`) y filas de valores extraídos (`:v1` a `:vN`) con `product_code`, `property`, `value`, `unit`, `tolerance`, `conditions`, `status`, `note` y `origin`.
+- `page_codes` es una tabla de búsqueda `WITHOUT ROWID` indexada sobre `code_key`. Asocia cada código de producto a nivel de página y de registro (incluidas las páginas de catálogo multi-producto) con una clave alfanumérica en mayúsculas.
+- `visible` es una tabla de control de acceso `WITHOUT ROWID` que lista cada par `(role, page_id)` que un rol puede leer.
+- `warnings` guarda avisos precalculados por rol (`draft`, `blank_form`, `conflict` y `older_version` filtrado por rol), indexados sobre `(role, page_id, position)`.
+- `page_search` y `record_search` son tablas virtuales FTS5 con `tokenize = "unicode61 remove_diacritics 2"`.
 
-Before indexing and querying, `corpus.normalize()` strips Unicode combining marks via NFKD decomposition, lowercases text, collapses dotted acronyms (`F.D.A.` becomes `fda`), and replaces non-alphanumeric separators with spaces. `store.fts_terms()` quotes every search token into a safe FTS5 `AND` query and adds `*` prefix matching on ASCII alphabetic tokens with 4 or more letters.
+Antes de indexar y consultar, `corpus.normalize()` elimina marcas combinadas Unicode mediante descomposición NFKD, convierte el texto a minúsculas, compacta acrónimos con puntos (`F.D.A.` pasa a `fda`) y reemplaza separadores no alfanuméricos por espacios. `store.fts_terms()` entrecomilla cada término de búsqueda en una consulta FTS5 `AND` segura y añade búsqueda de prefijo `*` en términos alfabéticos ASCII de 4 o más letras.
 
-Four layered boundaries enforce data isolation:
+Cuatro capas de seguridad aplican el aislamiento de datos:
 
-1. **Database layer.** `Store._connect()` opens SQLite through a read-only URI (`?mode=ro`). Every query in `Store` joins `visible(role, page_id)` with parameterized SQL.
-2. **Precheck layer.** `Assistant._answer()` scans each question for 10-digit numeric item codes (`(?<!\d)\d{10}(?!\d)`) before calling any model. If `store.visible_item_codes(role, item_codes)` returns empty, the assistant returns `status="not_found"` with zero model calls. A restricted code like `8890550099` returns the exact same payload as a nonexistent code under the `general` role.
-3. **Asset layer.** `GET /files/<doc_id>.pdf` and `GET /pages/<page_id>.png` validate strict hex ID patterns and re-check `visible` against the active session role on every request. Unauthenticated, missing, and restricted requests all receive identical `404` JSON responses.
-4. **HTTP layer.** `rag_demo/web.py` binds exclusively to `127.0.0.1` loopback and checks exact `Host` and `Origin` headers. It sets an `HttpOnly; SameSite=Strict` session cookie (`demo_session`) and requires a per-process `X-Demo-Token` header checked with `secrets.compare_digest`. That token blocks CSRF (Cross-Site Request Forgery), an attack where another web page tricks a browser into sending unauthorized requests to a local server. Every response sends `Cache-Control: no-store` and a strict CSP (Content Security Policy), a browser header that controls allowed scripts, images, and connections. The policy injects a per-process script nonce and sets `default-src 'none'`, `frame-ancestors 'none'`, `base-uri 'none'`, and `form-action 'none'`. `POST` handlers accept only exact JSON key allowlists (`{"role"}` on `/api/role` and `{"conversation_id", "question"}` on `/api/chat`), so client-sent `history` or `role` fields on `/api/chat` fail immediately. Request bodies are capped at 32 KB (`32768` bytes), questions are capped at `2000` characters, `Transfer-Encoding` and non-standard JSON constants (`NaN`, `Infinity`) are rejected, and `log_message` is a no-op so queries never reach server logs.
+1. **Capa de base de datos.** `Store._connect()` abre SQLite mediante una URI de solo lectura (`?mode=ro`). Todas las consultas en `Store` hacen `JOIN` con `visible(role, page_id)` usando SQL parametrizado.
+2. **Capa de precheck.** `Assistant._answer()` busca códigos numéricos de 10 dígitos (`(?<!\d)\d{10}(?!\d)`) en cada pregunta antes de llamar a cualquier modelo. Si `store.visible_item_codes(role, item_codes)` devuelve vacío, el asistente responde `status="not_found"` con cero llamadas al modelo. Un código restringido como `8890550099` devuelve exactamente la misma carga que un código inexistente bajo el rol `general`.
+3. **Capa de archivos.** `GET /files/<doc_id>.pdf` y `GET /pages/<page_id>.png` validan patrones estrictos de ID hexadecimal y comprueban `visible` frente al rol activo de la sesión en cada petición. Las peticiones sin sesión, inexistentes o restringidas reciben todas respuestas JSON `404` idénticas.
+4. **Capa HTTP.** `rag_demo/web.py` escucha solo en la interfaz local `127.0.0.1` y comprueba las cabeceras exactas `Host` y `Origin`. Emite una cookie de sesión `demo_session` con `HttpOnly; SameSite=Strict` y exige una cabecera `X-Demo-Token` por proceso verificada con `secrets.compare_digest`. Ese token bloquea CSRF (*Cross-Site Request Forgery*, un ataque donde otra página web engaña al navegador para enviar peticiones no autorizadas a un servidor local). Cada respuesta incluye `Cache-Control: no-store` y una CSP estricta (*Content Security Policy*, una cabecera del navegador que controla qué scripts, imágenes y conexiones están permitidos). Esa política inyecta un nonce de script por proceso y fija `default-src 'none'`, `frame-ancestors 'none'`, `base-uri 'none'` y `form-action 'none'`. Los manejadores `POST` aceptan solo listas blancas exactas de claves JSON (`{"role"}` en `/api/role` y `{"conversation_id", "question"}` en `/api/chat`), por lo que cualquier campo `history` o `role` enviado por el cliente en `/api/chat` falla al instante. Los cuerpos de petición tienen un límite de 32 KB (`32768` bytes), las preguntas tienen un límite de `2000` caracteres, se rechazan `Transfer-Encoding` y constantes JSON no estándar (`NaN`, `Infinity`), y `log_message` no escribe nada para evitar que las consultas lleguen a los registros del servidor.
 
-### The 5 read-only tools
+### Las 5 herramientas de solo lectura
 
-Every tool is defined declaratively in `rag_demo/tools.py` with strict JSON Schema validation (`additionalProperties: false`). Invalid arguments return a structured `{"error": ...}` JSON payload to the model instead of crashing the turn.
+Cada herramienta se declara en `rag_demo/tools.py` con validación estricta de esquema JSON (`additionalProperties: false`). Los argumentos inválidos devuelven un JSON estructurado `{"error": ...}` al modelo en lugar de romper el turno.
 
-| Tool | Inputs | Purpose | Safety constraints |
+| Herramienta | Entradas | Propósito | Restricciones de seguridad |
 | --- | --- | --- | --- |
-| `search_pages` | `text`, `customer`, `seller`, `material`, `code`, `doc_type`, `limit` (1 to 25, default 10) | Locate role-visible pages using FTS5 keywords, exact numeric or partial alphanumeric codes, metadata filters, or document type. | Requires at least one searchable filter. Numeric-only codes match `page_codes` exactly. Joins `visible`, truncates descriptions to 200 characters, and returns warning kind names only. |
-| `search_values` | `property`, `value`, `page_ids` (1 to 50), `doc_type`, `limit` (1 to 50, default 20) | Search extracted technical property and value records across visible pages, optionally filtered to candidate `page_ids` or `doc_type`. | Requires searchable `property` or `value`. Joins `visible` on every row and caps output at 50 records. |
-| `get_page_records` | `page_ids` (required, 1 to 5), `properties` (optional, 1 to 10) | Read full page metadata, role-scoped warnings, and extracted records for specific pages, optionally keeping only matching value properties alongside document identity records. | Hard caps of 5 pages per call and `MAX_RECORDS_PER_READ = 120` records total. Joins `visible` and reports missing or restricted IDs identically in `not_found`. |
-| `suggest_similar` | `text` (required), `field` (`code`, `material`, `title`, `customer`, `seller`, `property`, `any`, default `any`) | Suggest close spelling matches from role-visible vocabulary when an exact lookup returns no hits. | Rejects queries containing 6 or more consecutive digits (`LONG_DIGITS`) and skips numeric-only codes. Requires similarity score at least `0.75`, capped at 5 suggestions and 3 page IDs each. |
-| `count_summary` | `group_by` (required: `material`, `customer`, `seller`, `doc_type`), `top` (1 to 20, default 20) | Return exact SQL `GROUP BY` document and page counts for written variants without LLM arithmetic. | Maps `group_by` through a fixed allowlist (`_GROUP_SPECS`) with no dynamic SQL columns. Joins `visible`, keeps written variants separate, and returns up to 3 `example_record_ids` per group. |
+| `search_pages` | `text`, `customer`, `seller`, `material`, `code`, `doc_type`, `limit` (1 a 25, por defecto 10) | Localizar páginas visibles para el rol con palabras clave FTS5, códigos numéricos exactos o alfanuméricos parciales, filtros de metadatos o tipo de documento. | Exige al menos un filtro buscable. Los códigos solo numéricos deben coincidir exactamente en `page_codes`. Hace `JOIN` con `visible`, recorta descripciones a 200 caracteres y devuelve solo los nombres de tipo de aviso. |
+| `search_values` | `property`, `value`, `page_ids` (1 a 50), `doc_type`, `limit` (1 a 50, por defecto 20) | Buscar registros de propiedades y valores técnicos en páginas visibles, con filtro opcional por `page_ids` candidatos o `doc_type`. | Exige `property` o `value` buscable. Hace `JOIN` con `visible` en cada fila y limita la salida a 50 registros. |
+| `get_page_records` | `page_ids` (obligatorio, 1 a 5), `properties` (opcional, 1 a 10) | Leer metadatos completos de página, avisos filtrados por rol y registros extraídos para páginas concretas, conservando solo propiedades coincidentes junto a los registros de identidad del documento cuando se indica `properties`. | Tope duro de 5 páginas por llamada y `MAX_RECORDS_PER_READ = 120` registros en total. Hace `JOIN` con `visible` y reporta de forma idéntica los IDs inexistentes o restringidos en `not_found`. |
+| `suggest_similar` | `text` (obligatorio), `field` (`code`, `material`, `title`, `customer`, `seller`, `property`, `any`, por defecto `any`) | Sugerir coincidencias ortográficas cercanas del vocabulario visible para el rol cuando una búsqueda exacta devuelve cero resultados. | Rechaza consultas con 6 o más dígitos seguidos (`LONG_DIGITS`) y omite códigos solo numéricos. Exige similitud mínima de `0.75`, con tope de 5 sugerencias y 3 `page_id` por sugerencia. |
+| `count_summary` | `group_by` (obligatorio: `material`, `customer`, `seller`, `doc_type`), `top` (1 a 20, por defecto 20) | Devolver conteos exactos de documentos y páginas con SQL `GROUP BY` para variantes escritas sin aritmética del LLM. | Traduce `group_by` con una lista blanca fija (`_GROUP_SPECS`) sin columnas SQL dinámicas. Hace `JOIN` con `visible`, mantiene separadas las variantes escritas y devuelve hasta 3 `example_record_ids` por grupo. |
 
-### Deterministic verification and memory invariants
+### Invariantes de verificación determinista y memoria
 
-`Assistant` in `rag_demo/chat.py` enforces five invariants on every turn:
+`Assistant` en `rag_demo/chat.py` aplica cinco invariantes en cada turno:
 
-- **Fresh per-turn evidence ledger.** Each call to `Assistant._answer()` creates a new `Evidence` object. `tools.walk()` collects text and numeric values from tool payloads into `Evidence.facts`. It explicitly skips `ID_FIELDS` (`page_id`, `record_id`, `page_ids`, `record_ids`, `example_record_ids`, `document_id`) so digits inside opaque IDs cannot whitelist invented measurements.
-- **Strict record ID and number checks.** Every ID in the model's `record_ids` list must exist in this turn's `Evidence.records`. `unverified_numbers()` extracts every numeric token from the cleaned prose and normalizes commas and trailing zeros with `Decimal`. It strips known IDs, list markers, valid physical page numbers, and bounded result counts, then verifies every remaining number against `Evidence.facts`, cited counts, and user questions. If any ID or number fails, `Assistant._unverified()` sets `status="unverified"` and stores the rejected text in `Reply.hidden`, which `Reply.as_json()` excludes. The user then sees a fixed safe message plus up to 60 directly retrieved records (`UNVERIFIED_RECORDS`).
-- **Asymmetric memory grounding.** Earlier user questions in the 5-turn window are joined into `asked`, so the assistant can repeat numeric constraints the user stated (such as a target temperature or diameter). Numbers and record IDs that appeared only in earlier assistant replies are excluded from `asked` and `Evidence.records`. On follow-up turns, the model must call tools fresh to cite any specification.
-- **Cited-page warnings and Python-generated links.** `strip_links()` removes `http://`, `https://`, `www.`, and path-like tokens from model prose. `_warnings()` fetches warnings only for the unique `page_id` values present in displayed records, so unreferenced search hits never add unrelated alerts. `_sources()` and `_format_records()` construct `/files/<document_id>.pdf#page=<physical_page>` and `/pages/<page_id>.png` links in Python.
-- **Server-side sliding memory.** Sessions live in server RAM (temporary memory cleared when the process exits) inside an LRU-evicted `OrderedDict` capped at `MAX_SESSIONS = 20`. Each `Session` holds `role`, `conversation_id`, and a `deque(maxlen=5)` of verified plain-text `(question, answer)` pairs. Raw tool JSON and client-supplied history never enter memory. Switching roles or clicking **New conversation** calls `switch_role()`, which wipes `session.history` and rotates `conversation_id`. Any in-flight request that finishes after a rotation sees the mismatch under `self._lock` and returns `status="discarded"`. Turns with status `discarded`, `unverified`, `out_of_scope`, precheck rejections, or model errors are never saved to history.
+- **Objeto `Evidence` nuevo por turno.** Cada llamada a `Assistant._answer()` crea un objeto `Evidence` vacío. `tools.walk()` recopila texto y valores numéricos de las respuestas de herramientas en `Evidence.facts`. Omite de forma explícita `ID_FIELDS` (`page_id`, `record_id`, `page_ids`, `record_ids`, `example_record_ids`, `document_id`) para que los dígitos dentro de identificadores internos nunca validen mediciones inventadas.
+- **Validación estricta de `record_ids` y números.** Cada ID en la lista `record_ids` del modelo debe existir en el `Evidence.records` de este turno. `unverified_numbers()` extrae cada token numérico del texto limpio y normaliza comas y ceros finales con `Decimal`. Quita IDs conocidos, marcadores de lista, números físicos de página válidos y conteos acotados de resultados, y luego contrasta cada número restante con `Evidence.facts`, los conteos citados y las preguntas del usuario. Si falla cualquier ID o número, `Assistant._unverified()` asigna `status="unverified"` y guarda el texto rechazado en `Reply.hidden`, que `Reply.as_json()` omite. El usuario ve entonces un mensaje fijo seguro más hasta 60 registros recuperados directamente (`UNVERIFIED_RECORDS`).
+- **Asimetría de memoria.** Las preguntas anteriores del usuario en la ventana de 5 turnos se unen en `asked`, de modo que el asistente puede repetir restricciones numéricas dichas por el usuario (como una temperatura o un diámetro objetivo). Los números e IDs de registro que aparecieron solo en respuestas anteriores del asistente quedan fuera de `asked` y de `Evidence.records`. En turnos de seguimiento, el modelo debe volver a llamar a las herramientas para citar cualquier especificación.
+- **Avisos solo de páginas citadas y enlaces generados por Python.** `strip_links()` elimina `http://`, `https://`, `www.` y tokens con forma de ruta del texto del modelo. `_warnings()` consulta avisos únicamente para los `page_id` únicos presentes en los registros mostrados. De ese modo, las páginas vistas en búsquedas sin citar nunca añaden alertas ajenas. `_sources()` y `_format_records()` construyen en Python los enlaces `/files/<document_id>.pdf#page=<physical_page>` y `/pages/<page_id>.png`.
+- **Ventana deslizante de 5 turnos en RAM del servidor.** Las sesiones viven en RAM (memoria temporal que se borra al cerrar el proceso) dentro de un `OrderedDict` con desalojo LRU limitado a `MAX_SESSIONS = 20`. Cada `Session` guarda `role`, `conversation_id` y una cola `deque(maxlen=5)` de pares verificados `(question, answer)` en texto plano. El JSON bruto de herramientas y el historial enviado por el cliente nunca entran en memoria. Cambiar de rol o pulsar **New conversation** ejecuta `switch_role()`, que borra `session.history` y rota `conversation_id`. Cualquier petición en curso que termine después de una rotación detecta el desajuste bajo `self._lock` y devuelve `status="discarded"`. Los turnos con estado `discarded`, `unverified`, `out_of_scope`, rechazos del precheck o errores del modelo nunca se guardan en el historial.
 
-### Engineering tradeoffs
+### Compromisos de ingeniería
 
-| Decision | Alternatives considered | Why chosen | Limitations and next step at 500+ docs |
+| Decisión | Alternativas consideradas | Por qué se eligió | Limitaciones y siguiente paso a 500+ documentos |
 | --- | --- | --- | --- |
-| Single strong vision extractor | Dual-extractor cross-checking across two vision models | Cuts extraction cost and latency in half while keeping one structured JSON schema per page. Deterministic conflict and number checks catch bad prose downstream. | Handwritten annotations or faint scans missed by one extractor stay absent from SQLite. At 500+ docs, add a targeted second-pass audit or human review queue for low-confidence and handwritten pages. |
-| SQLite, FTS5, and 5 read-only tools | NoSQL store, pure vector search, or raw AI-generated SQL | Relational joins enforce role visibility and exact numeric code matching, FTS5 handles fast word and prefix lookup in one local file, and `count_summary` gives exact SQL `GROUP BY` totals without LLM arithmetic or SQL injection risk. | Keyword and prefix search can miss heavy engineering paraphrases that share no words with the sheet. At 500+ docs, keep SQLite as the system of record and add a small domain synonym table or hybrid embedding recall as a candidate feed into the same verified tools. |
-| Plain Python standard library | LangChain or similar orchestration frameworks | Zero runtime dependencies in `pyproject.toml`, full control over HTTP security headers, strict JSON schemas, and deterministic verification across 8 core modules (4,270 lines, plus 1,070 lines for the offline scripted demo model). | Custom retry logic, streaming responses, and telemetry exporters must be written explicitly if needed. At 500+ docs in multi-team production, keep the verification core in plain Python and place a standard ASGI server or reverse proxy in front of it. |
-| 5-turn server-RAM sliding window (`deque(maxlen=5)`) | AI-summarized memory or persistent database chat history | Predictable token budget, zero prompt-summary drift, instant memory wipe on role switch, and zero sensitive query logs written to disk. | Restarting the process clears active sessions, and memory does not share across multiple server workers. At 500+ docs with multi-worker deployment, move session state to encrypted, TTL-expiring Redis keyed by role and conversation ID. |
-| Strict Zero Data Retention (ZDR) and worst-case spend reservation | Standard API routing or post-hoc billing alerts | `OpenRouterZDRModel.connect()` verifies provider ZDR listings and refuses endpoints with `safety_retention` enabled. `SpendLedger.reserve()` locks worst-case cost before every network call so concurrent requests cannot overrun the budget. | Restricts available providers and models to verified ZDR endpoints, and worst-case reservation can reject a request near the cap even when actual cost would be lower. At 500+ docs, pair enterprise ZDR agreements with per-team spend ledgers and automated budget rollovers. |
+| Un solo extractor visual potente | Verificación cruzada con dos modelos visuales distintos | Reduce a la mitad el coste y la latencia de extracción y mantiene un único esquema JSON por página. Las comprobaciones deterministas de conflictos y números frenan errores de redacción después. | Las anotaciones a mano o escaneos tenues que omita ese extractor no entran en SQLite. A 500+ documentos, añadir una segunda pasada selectiva o una cola de revisión humana para páginas manuscritas o de baja confianza. |
+| SQLite, FTS5 y 5 herramientas de solo lectura | Base de datos NoSQL, búsqueda vectorial pura o SQL generado por IA | Los `JOIN` relacionales aplican la visibilidad por rol y la coincidencia exacta de códigos numéricos, FTS5 ofrece búsqueda rápida por palabra y prefijo en un solo archivo local, y `count_summary` devuelve totales exactos con SQL `GROUP BY` sin aritmética del LLM ni riesgo de inyección SQL. | La búsqueda por palabra y prefijo puede perder paráfrasis técnicas sin palabras compartidas con la ficha. A 500+ documentos, mantener SQLite como fuente de verdad y añadir una pequeña tabla de sinónimos del dominio o recuperación híbrida por embeddings como entrada a las mismas herramientas verificadas. |
+| Biblioteca estándar de Python puro | LangChain u otros frameworks de orquestación | Cero dependencias en tiempo de ejecución en `pyproject.toml`, control total sobre cabeceras de seguridad HTTP, esquemas JSON estrictos y verificación determinista en 8 módulos núcleo (4,270 líneas, más 1,070 líneas para el modelo demo offline con guion). | Los reintentos propios, el streaming de respuestas y la telemetría deben escribirse a medida cuando hagan falta. A 500+ documentos en producción multi-equipo, mantener el núcleo de verificación en Python puro y colocar delante un servidor ASGI estándar o un proxy inverso. |
+| Ventana deslizante de 5 turnos en RAM (`deque(maxlen=5)`) | Memoria resumida por IA o historial persistente en base de datos | Presupuesto de tokens predecible, cero deriva por resúmenes generados, borrado instantáneo al cambiar de rol y cero consultas sensibles escritas en disco. | Reiniciar el proceso borra las sesiones activas y la memoria no se comparte entre varios procesos de servidor. A 500+ documentos con varios procesos de servidor, mover el estado de sesión a un Redis cifrado con expiración automática (TTL) indexado por rol y `conversation_id`. |
+| Zero Data Retention (ZDR) estricto y reserva de coste en el peor caso | Enrutamiento estándar de API o alertas de facturación posteriores | `OpenRouterZDRModel.connect()` verifica los listados ZDR de proveedores y rechaza endpoints con `safety_retention` activo. `SpendLedger.reserve()` bloquea el coste en el peor caso antes de cada llamada de red para que peticiones simultáneas no superen el presupuesto. | Restringe los proveedores y modelos disponibles a endpoints ZDR verificados, y la reserva en el peor caso puede rechazar una petición cerca del tope aunque el coste real fuera menor. A 500+ documentos, combinar acuerdos ZDR empresariales con libros de gasto por equipo y reinicios automáticos de presupuesto. |
 
-### Quickstart
+### Inicio rápido
 
-Offline demo mode requires Python 3.11 or newer and zero third-party packages. No API key is needed.
+El modo demo offline necesita Python 3.11 o superior y cero paquetes de terceros. No hace falta ninguna clave de API.
 
-1. Build the local SQLite FTS5 index from the synthetic NovaSeal corpus:
+1. Construye el índice local SQLite FTS5 a partir del corpus sintético NovaSeal:
 
 ```bash
 python3 -m rag_demo build
 ```
 
-Expected output:
+Salida esperada:
 
 ```text
 Built data/demo.sqlite (15 documents, 16 pages, 155 records; general=13, engineering=16).
 ```
 
-2. Start the localhost web server in offline demo mode:
+2. Inicia el servidor web local en modo demo offline:
 
 ```bash
 python3 -m rag_demo serve
 ```
 
-Expected output:
+Salida esperada:
 
 ```text
 Serving NovaSeal Industrial Technical Corpus with model 'demo/scripted-tool-caller' at http://127.0.0.1:8768
 ```
 
-3. Open `http://127.0.0.1:8768/` in a local browser.
+3. Abre `http://127.0.0.1:8768/` en tu navegador local.
 
-#### Optional live Zero Data Retention (ZDR) mode
+#### Modo opcional en vivo con retención cero de datos (ZDR)
 
-Zero Data Retention (ZDR) guarantees that the model provider does not retain your prompts or answers for logging or training.
+Zero Data Retention (ZDR) garantiza que el proveedor del modelo no retiene tus consultas ni respuestas para registros o entrenamiento.
 
-Run with OpenRouter ZDR routing (`openrouter-gpt` or `openrouter-claude`, capped at `$0.15` by default):
+Ejecuta con enrutamiento OpenRouter ZDR (`openrouter-gpt` u `openrouter-claude`, con tope por defecto de `$0.15`):
 
 ```bash
 OPENROUTER_API_KEY=your-openrouter-key python3 -m rag_demo serve --mode openrouter --profile openrouter-gpt --limit 0.15
 ```
 
-Run against a direct OpenAI-compatible endpoint (defaults to `gpt-4.1-mini` and `https://api.openai.com/v1`, configurable via `OPENAI_MODEL` and `OPENAI_BASE_URL`):
+Ejecuta contra un endpoint directo compatible con OpenAI (usa `gpt-4.1-mini` y `https://api.openai.com/v1` por defecto, configurables con `OPENAI_MODEL` y `OPENAI_BASE_URL`):
 
 ```bash
 OPENAI_API_KEY=your-openai-key python3 -m rag_demo serve --mode openai --limit 0.15
 ```
 
-#### Reproducing synthetic data, screenshots, and checks
+#### Cómo regenerar el corpus sintético, las capturas y las pruebas
 
-Install development dependencies (`pytest`, `ruff`, and `Pillow` for synthetic PDF and PNG generation):
+Instala las dependencias de desarrollo (`pytest`, `ruff` y `Pillow` para generar los PDF y PNG sintéticos):
 
 ```bash
 pip install pytest ruff Pillow
 ```
 
-Regenerate the synthetic NovaSeal dataset (15 documents, 16 pages, and 155 extracted records) and rebuild the index:
+Regenera el conjunto sintético NovaSeal (15 documentos, 16 páginas y 155 registros extraídos) y reconstruye el índice:
 
 ```bash
 python3 scripts/generate_corpus.py
 python3 -m rag_demo build
 ```
 
-Regenerate the 4 Retina UI screenshots in `docs/images/` (uses Python stdlib plus a local Chromium binary at `/usr/bin/chromium`, override with `--chromium`):
+Regenera las 4 capturas Retina de la interfaz en `docs/images/` (usa la biblioteca estándar de Python más un binario local de Chromium en `/usr/bin/chromium`, ajustable con `--chromium`):
 
 ```bash
 python3 scripts/capture_screenshots.py
 ```
 
-Run the full verification suite (112 pytest tests, Ruff lint, Ruff format check, and privacy scan):
+Ejecuta la suite completa de verificación (112 pruebas `pytest`, revisión `ruff`, comprobación de formato `ruff` y escáner de privacidad):
 
 ```bash
 pytest -q
@@ -285,48 +287,49 @@ ruff format --check rag_demo scripts tests
 python3 scripts/privacy_check.py
 ```
 
-### Repository layout
+### Estructura del repositorio
 
 ```text
 .
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  # CI matrix (Python 3.11 and 3.12): ruff, build, pytest, privacy check
+│       └── ci.yml                  # Matriz CI (Python 3.11 y 3.12): ruff, build, pytest y privacy check
 ├── data/
 │   └── novaseal/
-│       ├── corpus_config.json      # Role restrictions and curation notes
-│       ├── selection.json          # Page manifest linking PDFs, PNGs, and extractions
-│       ├── pdfs/ready/             # 15 synthetic NovaSeal PDFs grouped by document type
-│       ├── renders/                # 16 rendered page preview PNGs
-│       └── results/extractor/run1/ # 16 extracted page JSON files (155 records total)
+│       ├── corpus_config.json      # Restricciones por rol y notas de curación
+│       ├── selection.json          # Manifiesto de páginas que enlaza PDFs, PNGs y extracciones
+│       ├── pdfs/ready/             # 15 PDFs sintéticos de NovaSeal agrupados por tipo de documento
+│       ├── renders/                # 16 vistas previas PNG renderizadas por página
+│       └── results/extractor/run1/ # 16 archivos JSON extraídos por página (155 registros en total)
 ├── docs/
-│   └── images/                     # 4 live Retina UI screenshots embedded in this README
+│   └── images/                     # 4 capturas Retina en vivo incrustadas en este README
 ├── rag_demo/
 │   ├── __init__.py
-│   ├── __main__.py                 # CLI entry point: build and serve subcommands
-│   ├── chat.py                     # Multi-round tool loop, deterministic verification, 5-turn memory
-│   ├── corpus.py                   # Normalization, date parsing, static and role-scoped warnings
-│   ├── demo_model.py               # Offline scripted tool-calling model for deterministic demo flows
-│   ├── index.html                  # Single-file web UI (nonce CSP, CSRF header, expandable trace)
-│   ├── model.py                    # OpenRouter ZDR and OpenAI adapters plus SpendLedger reservation
-│   ├── store.py                    # Atomic SQLite FTS5 builder and read-only role-scoped Store
-│   ├── tools.py                    # 5 declarative read-only tools, strict JSON schemas, Evidence ledger
-│   └── web.py                      # Hardened 127.0.0.1 HTTP server (CSRF, CSP, allowlists, asset checks)
+│   ├── __main__.py                 # Punto de entrada CLI: subcomandos build y serve
+│   ├── chat.py                     # Ciclo de herramientas en rondas, verificación determinista y memoria de 5 turnos
+│   ├── corpus.py                   # Normalización, fechas y avisos estáticos y filtrados por rol
+│   ├── demo_model.py               # Modelo offline con guion para flujos de demostración deterministas
+│   ├── index.html                  # Interfaz web en un solo archivo (CSP con nonce, cabecera CSRF, traza desplegable)
+│   ├── model.py                    # Adaptadores OpenRouter ZDR y OpenAI más reserva SpendLedger
+│   ├── store.py                    # Constructor atómico SQLite FTS5 y Store de solo lectura por rol
+│   ├── tools.py                    # 5 herramientas declarativas de solo lectura, esquemas JSON estrictos y Evidence
+│   └── web.py                      # Servidor HTTP endurecido en 127.0.0.1 (CSRF, CSP, listas blancas y archivos)
 ├── scripts/
-│   ├── capture_screenshots.py      # Headless Chromium CDP screenshot generator and link verifier
-│   ├── generate_corpus.py          # Deterministic synthetic NovaSeal PDF, PNG, and JSON generator
-│   └── privacy_check.py            # Zero-dependency privacy and secret hygiene scanner
+│   ├── capture_screenshots.py      # Generador de capturas con Chromium headless CDP y verificador de enlaces
+│   ├── generate_corpus.py          # Generador determinista de PDFs, PNGs y JSON sintéticos de NovaSeal
+│   └── privacy_check.py            # Escáner de privacidad y secretos sin dependencias externas
 ├── tests/
-│   ├── conftest.py                 # Shared synthetic database fixtures
-│   ├── test_chat_and_model.py      # Verification guardrails, memory invariants, ZDR and spend tests
-│   ├── test_http.py                # Loopback, Host, Origin, CSRF, CSP, allowlist, and asset tests
-│   ├── test_store.py               # Normalization, FTS5 search, warnings, and role isolation tests
-│   └── test_tools.py               # Strict schema parsing, evidence walking, and tool boundary tests
-├── LICENSE                         # MIT License
-├── pyproject.toml                  # Zero runtime dependencies; optional dev tools and ruff/pytest config
-└── README.md                       # Project documentation
+│   ├── conftest.py                 # Fixtures compartidos de base de datos sintética
+│   ├── test_chat_and_model.py      # Pruebas de verificación determinista, memoria, ZDR y presupuesto
+│   ├── test_http.py                # Pruebas de loopback, Host, Origin, CSRF, CSP, listas blancas y archivos
+│   ├── test_store.py               # Pruebas de normalización, búsqueda FTS5, avisos y aislamiento de roles
+│   └── test_tools.py               # Pruebas de esquemas estrictos, recorrido Evidence y límites de herramientas
+├── LICENSE                         # Licencia MIT
+├── pyproject.toml                  # Cero dependencias de ejecución; herramientas dev opcionales y config ruff/pytest
+├── README.en.md                    # Documentación en inglés
+└── README.md                       # Documentación principal en español
 ```
 
-### License
+### Licencia
 
-This repository is released under the MIT License. See [LICENSE](LICENSE) for full terms.
+Este repositorio se publica bajo la licencia MIT. Consulta [LICENSE](LICENSE) para ver los términos completos.
