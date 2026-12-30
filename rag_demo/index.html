@@ -438,6 +438,7 @@
       border: 1px solid transparent;
     }
 
+    .status-answered,
     .status-verified {
       background: var(--emerald-bg);
       color: var(--emerald-ink);
@@ -607,6 +608,12 @@
       font-family: var(--font-mono);
       font-size: 12px;
       white-space: nowrap;
+    }
+
+    .records-table td:nth-child(3) .mono-cell,
+    .records-table td:nth-child(7).mono-cell {
+      white-space: normal;
+      overflow-wrap: break-word;
     }
 
     .conflict-chip {
@@ -1004,6 +1011,7 @@
       let busy = false;
 
       const STATUS_LABELS = {
+        answered: "Verified",
         verified: "Verified",
         clarify: "Clarify",
         not_found: "Not found",
