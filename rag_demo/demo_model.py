@@ -698,9 +698,6 @@ def _synthesize_from_pages(question: str, pages: list[dict[str, Any]]) -> Turn:
     return _answer_turn("answered", text, cited)
 
 
-# --- Scenario matchers & handlers ---
-
-
 def _matches_clarify_followup(ctx: TurnContext) -> bool:
     options = _clarify_options_from_prior(ctx.prior_exchanges)
     if not options:

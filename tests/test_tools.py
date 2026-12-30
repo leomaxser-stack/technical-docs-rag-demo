@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from rag_demo.store import Store
@@ -67,7 +69,6 @@ class TestSearchPagesTool:
         assert res["total"] == 1
         assert [p["page_id"] for p in res["pages"]] == ["h8080001-p1"]
 
-        # Combine customer + seller with AND: Hearthstone has two reps, Elena Vance matches one.
         res_elena = run_tool(
             store,
             "general",
@@ -77,7 +78,6 @@ class TestSearchPagesTool:
         )
         assert [p["page_id"] for p in res_elena["pages"]] == ["a1010001-p1"]
 
-        # Mismatched AND filter returns 0 hits.
         res_none = run_tool(
             store,
             "general",
@@ -248,7 +248,6 @@ class TestSearchValuesTool:
         assert narrowed["total"] == 1
         assert {rec["page_id"] for rec in narrowed["records"]} == {"a1010001-p1"}
 
-        # Store layer treats empty page_ids=[] as 0 results; tool schema enforces 1..50 bounds.
         assert store.search_values("general", value="FDA", page_ids=[]) == (0, [])
         tool_empty = run_tool(
             store,
@@ -324,7 +323,6 @@ class TestGetPageRecordsTool:
         assert len(doc_recs) == 4
         assert [r["property"] for r in val_recs] == ["Operating Temperature"]
 
-        # Unmatched property falls back to returning every record on the page.
         fallback = run_tool(
             store,
             "general",
@@ -399,7 +397,6 @@ class TestSuggestSimilarTool:
         assert top["score"] >= 0.75
         assert 1 <= len(top["page_ids"]) <= 3
 
-        # Single-word sliding window matches multi-word customer/material names.
         window = run_tool(
             store,
             "general",
@@ -409,7 +406,6 @@ class TestSuggestSimilarTool:
         )
         assert any(s["value"] == "Hearthstone Bakery Co." for s in window["suggestions"])
 
-        # Max 5 suggestions sorted by score descending.
         many = run_tool(
             store,
             "general",
@@ -489,11 +485,9 @@ class TestCountSummaryTool:
         assert eng_by_customer["Vanguard Propulsion Corp."]["documents"] == 1
         assert eng_by_customer["Apex Defense Dynamics"]["documents"] == 1
 
-        # Exact written customer variants remain separate.
         assert by_customer["Northstar Cement Plant A"]["documents"] == 1
         assert by_customer["Northstar Cement Plant B"]["documents"] == 1
 
-        # Real example_record_ids are loaded into Evidence.
         meridian_examples = by_customer["Meridian Packaging Corp."]["example_record_ids"]
         assert len(meridian_examples) == 3
         for rid in meridian_examples:
@@ -502,7 +496,6 @@ class TestCountSummaryTool:
     def test_keeps_material_variants_separate_caps_at_20_and_reports_missing(
         self, store: Store, real_store: Store
     ) -> None:
-        # Extended synthetic store has > 25 distinct materials -> capped at top=20.
         mat_summary = run_tool(
             store, "general", "count_summary", {"group_by": "material"}, Evidence()
         )
@@ -511,7 +504,6 @@ class TestCountSummaryTool:
         assert mat_summary["groups_total"] >= 25
         assert mat_summary["missing"] >= 2
 
-        # Real NovaSeal corpus has <= 20 materials, so both Aramid Felt variants appear directly.
         real_mat = run_tool(
             real_store, "general", "count_summary", {"group_by": "material"}, Evidence()
         )
@@ -520,7 +512,6 @@ class TestCountSummaryTool:
         assert real_by_mat["Aramid Felt 550"]["documents"] == 1
         assert real_mat["missing"] == 1
 
-        # doc_type groups carry empty example_record_ids and still report exact counts.
         doc_ev = Evidence()
         doc_res = run_tool(real_store, "general", "count_summary", {"group_by": "doc_type"}, doc_ev)
         assert all(g["example_record_ids"] == [] for g in doc_res["groups"])
@@ -553,10 +544,10 @@ class TestToolErrorHandlingAndEvidenceHygiene:
         ],
     )
     def test_invalid_calls_return_error_dict_and_never_raise(
-        self, store: Store, tool_name: str, raw_args: object
+        self, store: Store, tool_name: str, raw_args: str | dict[str, Any]
     ) -> None:
         ev = Evidence()
-        res = run_tool(store, "general", tool_name, raw_args, ev)  # type: ignore[arg-type]
+        res = run_tool(store, "general", tool_name, raw_args, ev)
         assert "error" in res
         assert ev.calls[-1]["ok"] is False
 

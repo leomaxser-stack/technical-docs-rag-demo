@@ -607,7 +607,6 @@ def _draw_schematic(draw: ImageDraw.ImageDraw, kind: str, top: int) -> int:
         draw.text((cx + 80, cy - 46), "OD Profile", font=_font(14), fill=(51, 65, 85))
         draw.text((cx + 80, cy - 22), "ID Bore", font=_font(14), fill=(29, 78, 216))
 
-        # Cross-section view on right
         sx, sy = 560, top + 58
         draw.rectangle(
             (sx, sy, sx + 170, sy + 110), fill=(226, 232, 240), outline=(15, 41, 66), width=2
@@ -644,10 +643,8 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
     img = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img)
 
-    # Subtle page frame
     draw.rectangle((16, 16, PAGE_WIDTH - 16, PAGE_HEIGHT - 16), outline=(203, 213, 225), width=2)
 
-    # Top header banner
     draw.rectangle((16, 16, PAGE_WIDTH - 16, 128), fill=(15, 41, 66))
     draw.rectangle((16, 124, PAGE_WIDTH - 16, 130), fill=(20, 184, 166))
     _draw_bold(draw, (50, 38), "NOVASEAL INDUSTRIAL", 30, (255, 255, 255))
@@ -665,7 +662,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
 
     y = 148
 
-    # Restricted banner if applicable
     if doc.restricted:
         banner_box = (50, y, PAGE_WIDTH - 50, y + 46)
         draw.rounded_rectangle(
@@ -684,7 +680,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
         )
         y += 62
 
-    # Draft banner if applicable
     if page.is_draft:
         banner_box = (50, y, PAGE_WIDTH - 50, y + 42)
         draw.rounded_rectangle(
@@ -703,7 +698,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
         )
         y += 58
 
-    # Identity header card + right-side engineering title block
     meta_box_bottom = y + 168
     draw.rounded_rectangle(
         (50, y, 650, meta_box_bottom),
@@ -719,7 +713,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
     for idx, line in enumerate(desc_lines):
         draw.text((68, y + 102 + idx * 20), line, font=_font(15), fill=(71, 85, 105))
 
-    # Right-hand title block (Document ID, Page, Date, Material)
     draw.rounded_rectangle(
         (670, y, PAGE_WIDTH - 50, meta_box_bottom),
         radius=8,
@@ -745,7 +738,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
 
     y = meta_box_bottom + 24
 
-    # Optional schematic for drawings
     if page.schematic:
         y = _draw_schematic(draw, page.schematic, y)
 
@@ -797,7 +789,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
         )
         y += 32
 
-        # Table header
         col_x = (50, 195, 445, 700, PAGE_WIDTH - 50)
         draw.rectangle((col_x[0], y, col_x[4], y + 38), fill=(15, 41, 66))
         headers = ("Item Code", "Property", "Stated Value", "Tolerance / Conditions")
@@ -842,7 +833,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
                 draw.text((col_x[3] + 12, y + 10 + li * 20), line, font=_font(13), fill=fg)
             y += row_height
 
-        # Prominent red conflict callout box
         if conflict_items:
             y += 26
             box_height = 54 + len(conflict_items) * 28
@@ -866,7 +856,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
                 draw.text((74, cy), line, font=_font(14), fill=(127, 29, 29))
                 cy += 26
 
-    # Footer bar
     draw.line(
         (50, PAGE_HEIGHT - 74, PAGE_WIDTH - 50, PAGE_HEIGHT - 74), fill=(203, 213, 225), width=1
     )
@@ -883,7 +872,6 @@ def render_page_image(doc: DocumentSpec, page: PageSpec, total_pages: int) -> Im
         fill=(100, 116, 139),
     )
 
-    # Diagonal translucent DRAFT watermark
     if page.is_draft:
         overlay = Image.new("RGBA", (PAGE_WIDTH, PAGE_HEIGHT), (0, 0, 0, 0))
         stamp = Image.new("RGBA", (900, 260), (0, 0, 0, 0))

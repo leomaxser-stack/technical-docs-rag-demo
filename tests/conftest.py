@@ -16,7 +16,6 @@ from rag_demo.store import Store, build_database
 REPO_ROOT = Path(__file__).resolve().parent.parent
 NOVASEAL_CONFIG = REPO_ROOT / "data" / "novaseal" / "corpus_config.json"
 
-# Minimal valid 1x1 PNG and minimal valid single-page PDF for fast offline asset tests.
 TINY_PNG = (
     b"\x89PNG\r\n\x1a\n"
     b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
@@ -491,7 +490,6 @@ def build_synthetic_corpus(base_dir: Path) -> tuple[Path, dict[str, int]]:
     for spec in core_specs:
         _write_page(base_dir, selection_pages, **spec)
 
-    # 28 documents for the same customer and 25 distinct synthetic materials for pagination/top=20.
     for idx in range(1, 29):
         doc_id = f"aa0000{idx:02d}"
         mat_num = idx if idx <= 25 else 1
@@ -516,7 +514,6 @@ def build_synthetic_corpus(base_dir: Path) -> tuple[Path, dict[str, int]]:
             ],
         )
 
-    # Two 70-record pages to test MAX_RECORDS_PER_READ = 120 truncation across pages.
     for idx in (1, 2):
         doc_id = f"bb00000{idx}"
         heavy_values = [_val(f"Metric {n:02d}", str(n * 10), unit="kPa") for n in range(1, 71)]
@@ -537,7 +534,6 @@ def build_synthetic_corpus(base_dir: Path) -> tuple[Path, dict[str, int]]:
             values=heavy_values,
         )
 
-    # One document outside the 4 standard folders to verify Other doc_type and missing counts.
     _write_page(
         base_dir,
         selection_pages,
@@ -579,7 +575,6 @@ def build_synthetic_corpus(base_dir: Path) -> tuple[Path, dict[str, int]]:
     }
     config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Compute independent expected counts from the specs written above.
     doc_ids = {entry["document_id"] for entry in selection_pages}
     restricted = set(config["restricted_documents"])
     expected_counts = {

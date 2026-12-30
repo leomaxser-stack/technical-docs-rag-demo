@@ -98,7 +98,7 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
         self.request.settimeout(SOCKET_TIMEOUT)
         super().setup()
 
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: object) -> None:
         return
 
     def send_error(
@@ -208,7 +208,7 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
             raise ValueError("JSON body must be an object.")
         return parsed
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if not self._valid_host():
             self._send_api_error(403, "forbidden", "Forbidden.")
             return
@@ -266,7 +266,7 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
 
         self._send_api_error(404, "not_found", "Not found.")
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if not self._valid_host() or not self._valid_origin() or not self._valid_token():
             self._send_api_error(403, "forbidden", "Forbidden.")
             return

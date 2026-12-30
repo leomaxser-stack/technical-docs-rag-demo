@@ -132,7 +132,6 @@ class TestAssistantToolLoopAndLimits:
     def test_bad_tool_calls_continue_loop_and_more_than_six_calls_are_capped(
         self, real_store: Store
     ) -> None:
-        # Bad tool name & malformed args return error JSON and loop continues cleanly.
         model_recover = FakeModel(
             [
                 use(("unknown_tool", {}), ("search_pages", "{not json")),
@@ -153,7 +152,6 @@ class TestAssistantToolLoopAndLimits:
         assert len(round1_tool_msgs) == 2
         assert all("error" in payload for payload in round1_tool_msgs)
 
-        # >6 calls in one round: first 6 run, extras receive TOO_MANY_CALLS without executing.
         eight_calls = [("search_pages", {"code": "NSB-210"}) for _ in range(8)]
         model_cap = FakeModel(
             [
@@ -229,7 +227,6 @@ class TestPermissionsPromptInvarianceAndPrecheck:
         assert tool_payloads[1]["not_found"] == ["d4040002-p1"]
 
     def test_restricted_vs_missing_codes_and_ten_digit_precheck(self, real_store: Store) -> None:
-        # Alphanumeric restricted vs missing via tools produce identical public reply shape.
         m_res = FakeModel(
             [
                 use(("search_pages", {"code": "NSX-900-PRO"})),
@@ -253,7 +250,6 @@ class TestPermissionsPromptInvarianceAndPrecheck:
         assert r_res.warnings == r_mis.warnings == []
         assert r_res.sources == r_mis.sources == []
 
-        # 10-digit restricted (8890550099) vs missing (8890550098): precheck blocks with 0 calls.
         zero_call_model = FakeModel([])
         asst = Assistant(real_store, zero_call_model)
         sid, cid = asst.new_session()
@@ -267,7 +263,6 @@ class TestPermissionsPromptInvarianceAndPrecheck:
         assert r_missing_num.trace["precheck"] == "item_code_not_visible"
         assert r_restricted_num.records == r_missing_num.records == []
 
-        # Visible 10-digit code (8810400215) passes precheck and reaches model.
         vis_model = FakeModel([done(NOT_FOUND, status="not_found")])
         asst_vis = Assistant(real_store, vis_model)
         sid_v, cid_v = asst_vis.new_session()
@@ -275,7 +270,6 @@ class TestPermissionsPromptInvarianceAndPrecheck:
         assert len(vis_model.calls) == 1
         assert r_vis.trace["precheck"] is None
 
-        # Engineering sees restricted 10-digit code 8890550099 (reaches model).
         eng_model = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["d4040001-p1"]})),
@@ -345,10 +339,8 @@ class TestRoleSwitchingAndSessions:
             sid, _ = asst.new_session()
             created.append(sid)
 
-        # Touch the very first session so it becomes most-recently-used.
         assert asst.role_of(created[0]) == "general"
 
-        # Add 5 more sessions: sessions 1..5 should be evicted, while session 0 survives.
         for _ in range(5):
             sid, _ = asst.new_session()
             created.append(sid)
@@ -369,11 +361,9 @@ class TestFiveTurnMemoryAndGrounding:
     ) -> None:
         model = FakeModel(
             [
-                # Turn 1: typo lookup -> clarify.
                 use(("search_pages", {"customer": "Hearthston Bakery"})),
                 use(("suggest_similar", {"text": "Hearthston Bakery", "field": "customer"})),
                 done("Did you mean Hearthstone Bakery Co.?", status="clarify"),
-                # Turn 2: confirmation -> lookup fresh.
                 use(("get_page_records", {"page_ids": ["a1010001-p1"]})),
                 done("NSB-210 is for Hearthstone Bakery Co.", ids=["a1010001-p1:v1"]),
             ]
@@ -387,7 +377,6 @@ class TestFiveTurnMemoryAndGrounding:
         r2 = asst.ask(sid, cid, "Yes")
         assert r2.status == "answered"
 
-        # First model call of Turn 2 is model.calls[3].
         turn2_initial_msgs = model.calls[3]["messages"]
         assert [m["role"] for m in turn2_initial_msgs] == ["system", "user", "assistant", "user"]
         assert turn2_initial_msgs[1]["content"] == "What belts for Hearthston Bakery?"
@@ -398,12 +387,10 @@ class TestFiveTurnMemoryAndGrounding:
     def test_followup_cannot_reuse_earlier_record_ids_or_assistant_numbers_without_fetching(
         self, real_store: Store
     ) -> None:
-        # Case A: Follow-up tries to cite record_id from Turn 1 without fetching in Turn 2.
         model_id = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["a1010001-p1"]})),
                 done("NSB-210 runs at 140-180 °C.", ids=["a1010001-p1:v4"]),
-                # Turn 2 cites a1010001-p1:v4 with NO tool calls.
                 done("Still 140-180 °C.", ids=["a1010001-p1:v4"]),
             ]
         )
@@ -414,12 +401,10 @@ class TestFiveTurnMemoryAndGrounding:
         assert r2_id.status == "unverified"
         assert r2_id.trace["unverified"]["reason"] == "invalid_record_ids"
 
-        # Case B: Follow-up omits record_id but repeats number (600) from Turn 1 assistant prose.
         model_num = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["a1010001-p1"]})),
                 done("NSB-210 width is 600 mm.", ids=["a1010001-p1:v7"]),
-                # Turn 2 mentions 600 without retrieving it in Turn 2.
                 done("The width was 600 mm.", ids=[]),
             ]
         )
@@ -461,7 +446,6 @@ class TestFiveTurnMemoryAndGrounding:
             r = asst.ask(sid, cid, f"Question {i}")
             assert r.status == "clarify"
 
-        # Turn 8 sees only turns 3..7 (5 exchanges = 10 messages) plus system + current user = 12.
         asst.ask(sid, cid, "Question 8")
         turn8_msgs = model.calls[-1]["messages"]
         assert len(turn8_msgs) == 1 + 10 + 1
@@ -475,11 +459,9 @@ class TestFiveTurnMemoryAndGrounding:
             "Question 8",
         ]
 
-        # Switching role (or restarting same role) wipes memory and prior user numbers completely.
         model_wipe = FakeModel(
             [
                 done("Noted 777.", status="clarify"),
-                # After reset, 777 from before reset is no longer in window -> unverified!
                 done("Still 777.", status="clarify"),
             ]
         )
@@ -505,33 +487,27 @@ class TestFiveTurnMemoryAndGrounding:
 
         model = FakeModel(
             [
-                done("Unverified 99999", ids=[]),  # unverified
-                done("Custom OOS", status="out_of_scope"),  # out_of_scope
-                _raise_error,  # ModelError
-                done("Clean check", status="clarify"),  # final probe
+                done("Unverified 99999", ids=[]),
+                done("Custom OOS", status="out_of_scope"),
+                _raise_error,
+                done("Clean check", status="clarify"),
             ]
         )
         asst = Assistant(real_store, model)
         sid, cid = asst.new_session()
 
-        # 1. Discarded turn (wrong conversation_id)
         assert asst.ask(sid, "stale-cid", "Ignored").status == "discarded"
-        # 2. Precheck turn (restricted 10-digit code)
         assert (
             asst.ask(sid, cid, "Specs for 8890550099?").trace["precheck"] == "item_code_not_visible"
         )
-        # 3. Unverified turn
         assert asst.ask(sid, cid, "Invent something").status == "unverified"
-        # 4. out_of_scope turn
         assert asst.ask(sid, cid, "Weather?").status == "out_of_scope"
-        # 5. ModelError turn
         with pytest.raises(ModelError):
             asst.ask(sid, cid, "Trigger error")
 
         state = asst.state(sid)
         assert state is not None and state["history"] == 0
 
-        # Next turn receives zero prior history.
         asst.ask(sid, cid, "Probe")
         assert len(model.calls[-1]["messages"]) == 2
 
@@ -542,7 +518,6 @@ class TestDeterministicVerification:
     def test_unknown_record_id_triggers_unverified_hides_prose_and_displays_valid_or_retrieved(
         self, real_store: Store
     ) -> None:
-        # Mix of valid + fabricated record_id -> displays valid cited records.
         model_partial = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["a1010001-p1"]})),
@@ -561,7 +536,6 @@ class TestDeterministicVerification:
         assert "hidden" not in reply.as_json()
         assert [r["id"] for r in reply.records] == ["a1010001-p1:v7"]
 
-        # Only fabricated record_id -> falls back to displaying retrieved evidence records.
         model_none = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["a1010001-p1"]})),
@@ -661,7 +635,6 @@ class TestDeterministicVerification:
         assert oos.warnings == []
         assert oos.sources == []
 
-        # Read both a clean page (a1010001-p1) and a draft page (e5050001-p1), cite only clean page.
         warn_model = FakeModel(
             [
                 use(("get_page_records", {"page_ids": ["a1010001-p1", "e5050001-p1"]})),
@@ -801,7 +774,6 @@ class TestLiveModelAdaptersAndSpendLedger:
     def test_content_filter_wrong_provider_and_failed_transport_record_cost(
         self, tmp_path: Path
     ) -> None:
-        # 1. content_filter raises clear ModelError.
         ledger1 = SpendLedger(tmp_path / "l1.jsonl")
         m_filter = OpenRouterZDRModel(
             PROFILES["openrouter-gpt"],
@@ -820,7 +792,6 @@ class TestLiveModelAdaptersAndSpendLedger:
             m_filter.step([{"role": "user", "content": "test"}], TOOLS, final=False)
         assert ledger1.spent() == pytest.approx(0.0001)
 
-        # 2. Wrong returned provider raises ModelError WHILE recording cost.
         ledger2 = SpendLedger(tmp_path / "l2.jsonl")
         m_prov = OpenRouterZDRModel(
             PROFILES["openrouter-gpt"],
@@ -848,7 +819,6 @@ class TestLiveModelAdaptersAndSpendLedger:
             m_prov.step([{"role": "user", "content": "test"}], TOOLS, final=False)
         assert ledger2.spent() == pytest.approx(0.0025)
 
-        # 3. Failed transport records worst-case estimated: True cost.
         ledger3 = SpendLedger(tmp_path / "l3.jsonl")
 
         def _boom(*_a: Any) -> dict[str, Any]:
@@ -877,7 +847,6 @@ class TestLiveModelAdaptersAndSpendLedger:
     def test_spend_limit_blocks_before_network_single_midloop_and_concurrent(
         self, tmp_path: Path, real_store: Store
     ) -> None:
-        # 1. Single call blocked before any network call.
         net_calls = 0
 
         def _counting_transport(*_a: Any) -> dict[str, Any]:
@@ -899,7 +868,6 @@ class TestLiveModelAdaptersAndSpendLedger:
             m_tight.step([{"role": "user", "content": "hi"}], TOOLS, final=False)
         assert net_calls == 0
 
-        # 2. Mid-loop round 2 blocked before hitting network.
         mid_calls = 0
 
         def _round1_then_stop(*_a: Any) -> dict[str, Any]:
@@ -930,8 +898,6 @@ class TestLiveModelAdaptersAndSpendLedger:
             }
 
         ledger_mid = SpendLedger(tmp_path / "mid.jsonl")
-        # Worst-case per call is ~0.01 (2048 * 0.000004 = ~0.0082). Limit 0.05 allows round 1
-        # (0 + 0.01 <= 0.05), round 1 spends 0.045, so round 2 (0.045 + 0.01 > 0.05) blocks!
         m_mid = OpenRouterZDRModel(
             PROFILES["openrouter-gpt"],
             api_key="test-key",
@@ -947,7 +913,6 @@ class TestLiveModelAdaptersAndSpendLedger:
             asst.ask(sid, cid, "Find NSB-210")
         assert mid_calls == 1
 
-        # 3. Concurrent worst-case reservation blocks second in-flight call before network.
         ledger_conc = SpendLedger(tmp_path / "conc.jsonl")
         entered = threading.Event()
         release = threading.Event()
@@ -973,7 +938,6 @@ class TestLiveModelAdaptersAndSpendLedger:
                 "usage": {"prompt_tokens": 10, "completion_tokens": 10, "cost": 0.001},
             }
 
-        # Each worst-case call reserves > 0.04 (2048 * 0.00002 = 0.04096), limit=0.06 fits 1 only.
         m_conc = OpenRouterZDRModel(
             PROFILES["openrouter-gpt"],
             api_key="test-key",
@@ -988,7 +952,7 @@ class TestLiveModelAdaptersAndSpendLedger:
         def _run_t1() -> None:
             try:
                 m_conc.step([{"role": "user", "content": "one"}], [], final=True)
-            except Exception as exc:  # pragma: no cover - defensive capture
+            except Exception as exc:
                 thread1_errors.append(exc)
 
         t1 = threading.Thread(target=_run_t1)
@@ -1087,7 +1051,6 @@ class TestLiveModelAdaptersAndSpendLedger:
         assert seen_bodies[1]["tool_choice"] == "none"
         assert ledger.spent() > 0.0
 
-        # Shared ledger enforces spend limit before calling transport.
         calls_before = len(seen_bodies)
         tight = OpenAIModel(
             ledger=ledger,

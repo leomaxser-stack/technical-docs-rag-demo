@@ -193,10 +193,8 @@ class TestRoleVisibilityAndWarnings:
         assert "RevC" not in gen_rev_a[0].text
         assert "2026-01-10" not in gen_rev_a[0].text
 
-        # Rev B is the newest visible revision for general, so it must NOT be flagged.
         assert real_store.warnings("general", ["c3030002-p1"]) == {}
 
-        # Engineering sees Rev C Prototype, so BOTH Rev A and Rev B point to c3030003.
         eng_warns = real_store.warnings(
             "engineering", ["c3030001-p1", "c3030002-p1", "c3030003-p1"]
         )

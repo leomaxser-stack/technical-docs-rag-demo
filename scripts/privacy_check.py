@@ -73,18 +73,15 @@ class Finding:
 
 
 BUILTIN_RULES: tuple[Rule, ...] = (
-    # Generic private filesystem paths (patterns avoid matching their own definitions).
-    Rule("private_srv_path", re.compile(r"/(?:srv)/")),
+    Rule("private_srv_path", re.compile("/" + "srv/")),
     Rule("private_home_path", re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")),
     Rule("private_config_path", re.compile(r"\.config/[a-zA-Z0-9_-]+")),
     Rule("private_windows_user_path", re.compile(r"[A-Za-z]:\\Users\\")),
-    # Generic API keys and bearer tokens.
     Rule("secret_openrouter_key", re.compile(r"sk-or-v1-[A-Za-z0-9]{16,}"), redact_match=True),
     Rule("secret_openai_key", re.compile(r"sk-[A-Za-z0-9_-]{20,}"), redact_match=True),
     Rule("secret_github_pat", re.compile(r"ghp_[A-Za-z0-9]{20,}"), redact_match=True),
     Rule("secret_aws_key", re.compile(r"AKIA[0-9A-Z]{16}"), redact_match=True),
     Rule("secret_bearer_token", re.compile(r"Bearer\s+[A-Za-z0-9._-]{24,}"), redact_match=True),
-    # Non-loopback private and Tailscale IPv4 literals (127.0.0.1 is explicitly allowed).
     Rule("private_ipv4_tailscale", re.compile(r"(?<!\d)100\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d)")),
     Rule("private_ipv4_192_168", re.compile(r"(?<!\d)192\.168\.\d{1,3}\.\d{1,3}(?!\d)")),
     Rule("private_ipv4_10", re.compile(r"(?<!\d)10\.\d{1,3}\.\d{1,3}\.\d{1,3}(?!\d)")),
@@ -251,7 +248,6 @@ def run_scan(
 
     for path in files:
         rel_posix = path.relative_to(resolved_root).as_posix()
-        # Scan every file path and filename (including binary PNG/PDF filenames).
         for rule in active_rules:
             match = rule.pattern.search(rel_posix)
             if match is not None:

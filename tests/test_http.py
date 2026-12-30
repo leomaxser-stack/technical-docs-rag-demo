@@ -173,7 +173,6 @@ class TestRoleGatedAssets:
     ) -> None:
         cookie, token, _cid = _bootstrap_session(demo_server_port)
 
-        # Without cookie: restricted, public, and nonexistent all return identical 404.
         no_cookie_res_pdf = _raw_request(demo_server_port, "GET", "/files/d4040001.pdf")
         no_cookie_mis_pdf = _raw_request(demo_server_port, "GET", "/files/deadbeef.pdf")
         assert no_cookie_res_pdf[0] == no_cookie_mis_pdf[0] == 404
@@ -184,7 +183,6 @@ class TestRoleGatedAssets:
         assert no_cookie_res_png[0] == no_cookie_mis_png[0] == 404
         assert no_cookie_res_png[2] == no_cookie_mis_png[2]
 
-        # With general cookie: public assets return 200, restricted assets match nonexistent 404.
         pub_pdf = _raw_request(
             demo_server_port, "GET", "/files/a1010001.pdf", headers={"Cookie": cookie}
         )
@@ -217,7 +215,6 @@ class TestRoleGatedAssets:
         assert gen_res_png[0] == gen_mis_png[0] == 404
         assert gen_res_png[2] == gen_mis_png[2]
 
-        # Switch to engineering -> restricted PDF and PNG now return 200 with real bytes.
         switch_status, _, switch_body = _raw_request(
             demo_server_port,
             "POST",
@@ -308,7 +305,6 @@ class TestApiValidationAndAuthGuards:
         cookie, token, cid = _bootstrap_session(demo_server_port)
         valid_body = json.dumps({"conversation_id": cid, "question": "NSB-210"}).encode("utf-8")
 
-        # Invalid Host on GET / and POST /api/chat
         assert _raw_request(demo_server_port, "GET", "/", host="evil.example:8768")[0] == 403
         assert (
             _raw_request(
@@ -322,7 +318,6 @@ class TestApiValidationAndAuthGuards:
             == 403
         )
 
-        # Missing or wrong Origin
         no_origin = _post_headers(demo_server_port, cookie, token)
         no_origin.pop("Origin")
         assert (
@@ -342,7 +337,6 @@ class TestApiValidationAndAuthGuards:
             == 403
         )
 
-        # Missing or wrong X-Demo-Token
         no_tok = _post_headers(demo_server_port, cookie, token)
         no_tok.pop(TOKEN_HEADER)
         assert (
@@ -361,7 +355,6 @@ class TestApiValidationAndAuthGuards:
             == 403
         )
 
-        # Missing or invalid Cookie
         no_cookie = _post_headers(demo_server_port, cookie, token)
         no_cookie.pop("Cookie")
         assert (
@@ -387,13 +380,11 @@ class TestApiValidationAndAuthGuards:
         cookie, token, _cid = _bootstrap_session(demo_server_port)
         base = _post_headers(demo_server_port, cookie, token)
 
-        # Non-JSON body
         assert (
             _raw_request(demo_server_port, "POST", "/api/role", headers=base, body=b"{not-json")[0]
             == 400
         )
 
-        # Wrong Content-Type
         bad_ct = {**base, "Content-Type": "text/plain"}
         assert (
             _raw_request(
@@ -402,7 +393,6 @@ class TestApiValidationAndAuthGuards:
             == 400
         )
 
-        # Transfer-Encoding: chunked rejected
         te_headers = {**base, "Transfer-Encoding": "chunked"}
         chunk = b'12\r\n{"role":"general"}\r\n0\r\n\r\n'
         assert (
@@ -410,7 +400,6 @@ class TestApiValidationAndAuthGuards:
             == 400
         )
 
-        # Oversized body > MAX_BODY_BYTES (32768) rejected
         oversized = b'{"role":"' + (b"x" * MAX_BODY_BYTES) + b'"}'
         assert len(oversized) > MAX_BODY_BYTES
         assert (

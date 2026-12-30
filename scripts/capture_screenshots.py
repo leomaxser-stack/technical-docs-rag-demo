@@ -49,6 +49,11 @@ DEVICE_SCALE_FACTOR = 2
 
 _WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+WS_OP_CONTINUATION = 0x0
+WS_OP_TEXT = 0x1
+WS_OP_CLOSE = 0x8
+WS_OP_PING = 0x9
+WS_OP_PONG = 0xA
 
 
 @dataclass(frozen=True)
@@ -159,7 +164,7 @@ class CDPClient:
     def close(self) -> None:
         if self._sock is not None:
             try:
-                self._send_frame(0x8, b"")
+                self._send_frame(WS_OP_CLOSE, b"")
             except OSError:
                 pass
             try:
@@ -217,15 +222,15 @@ class CDPClient:
             if masked:
                 payload = bytes(byte ^ mask_key[i & 3] for i, byte in enumerate(payload))
 
-            if opcode == 0x9:  # Ping
-                self._send_frame(0xA, payload)
+            if opcode == WS_OP_PING:
+                self._send_frame(WS_OP_PONG, payload)
                 continue
-            if opcode == 0xA:  # Pong
+            if opcode == WS_OP_PONG:
                 continue
-            if opcode == 0x8:  # Close
+            if opcode == WS_OP_CLOSE:
                 raise RuntimeError("Chromium closed the CDP WebSocket connection.")
 
-            if opcode != 0x0:
+            if opcode != WS_OP_CONTINUATION:
                 message_opcode = opcode
                 fragments = [payload]
             else:
@@ -235,7 +240,7 @@ class CDPClient:
 
             if fin:
                 full_payload = b"".join(fragments)
-                if message_opcode == 0x1:
+                if message_opcode == WS_OP_TEXT:
                     return full_payload.decode("utf-8")
                 fragments = []
                 message_opcode = None
@@ -246,7 +251,7 @@ class CDPClient:
         body: dict[str, Any] = {"id": cmd_id, "method": method}
         if params is not None:
             body["params"] = params
-        self._send_frame(0x1, json.dumps(body).encode("utf-8"))
+        self._send_frame(WS_OP_TEXT, json.dumps(body).encode("utf-8"))
 
         while True:
             message = json.loads(self._recv_message())
@@ -718,7 +723,6 @@ def capture_all(
             description="initial UI hydration (#role options and #model label)",
         )
 
-        # 1. Vague bakery query with expanded 3-round tool-call trace
         _submit_question(
             cdp,
             "We need a food-grade belt for a hot bakery line",
@@ -747,7 +751,6 @@ def capture_all(
             )
         )
 
-        # 2. Conflict sheet (NSG-704) + Older revision comparison (8810400215)
         _click_reset(cdp)
         _submit_question(cdp, "What material and color is gasket NSG-704?", use_chip=True)
         _submit_question(
@@ -782,7 +785,6 @@ def capture_all(
             )
         )
 
-        # 3. Typo clarification + verified follow-up turn with fresh tool calls
         _click_reset(cdp)
         _submit_question(
             cdp,
@@ -835,7 +837,6 @@ def capture_all(
             )
         )
 
-        # 4. Role switch to Engineering unlocks restricted NSX-900-PRO + wipes memory
         _switch_role(cdp, "engineering")
         badge_text = str(cdp.evaluate('document.getElementById("role-badge-text").textContent'))
         if "All 16 pages visible" not in badge_text:
